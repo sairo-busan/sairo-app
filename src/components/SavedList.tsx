@@ -6,10 +6,12 @@ import { PlaceRow } from './PlaceRow';
 import { SaveButton } from './SaveButton';
 import { Skeleton } from './Skeleton';
 import { LoadError, StateView } from './StateView';
+import { useToastSpace } from './Toast';
 
 /** 저장 탭과 「저장한 곳 보기」가 함께 쓰는 목록 */
 export function SavedList() {
   const router = useRouter();
+  const toastSpace = useToastSpace();
   const { rows, failed, retry } = useSavedRows();
   const loaded = rows.filter((row) => row.place !== undefined);
   const pending = rows.length > loaded.length;
@@ -21,7 +23,7 @@ export function SavedList() {
         data={loaded}
         keyExtractor={(row) => row.id}
         renderItem={({ item }) => (item.place ? <PlaceRow place={item.place} /> : <MissingRow id={item.id} />)}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, rows.length > 0 && { paddingBottom: toastSpace }]}
         ListEmptyComponent={
           pending ? undefined : (
             <StateView

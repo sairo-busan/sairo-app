@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createStore, useStore } from '@/lib/store';
@@ -15,6 +15,16 @@ export function showToast(message: string, action?: ToastAction) {
 }
 
 export const hideToast = () => store.set(null);
+
+/**
+ * 스크롤 끝에 비워 둘 높이. 끝까지 내리면 마지막 카드가 토스트 위에 놓인다.
+ * 글자를 키우면 줄 높이와 줄 수가 함께 늘어 배율의 제곱으로 잡는다 (100% 에서 두 줄)
+ */
+export function useToastSpace() {
+  const { fontScale } = useWindowDimensions();
+  const { bottom } = useSafeAreaInsets();
+  return bottom + 40 + 40 * fontScale ** 2;
+}
 
 export function Toast() {
   const toast = useStore(store);
