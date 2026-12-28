@@ -13,6 +13,16 @@ export function monthDay(iso: string): string | null {
   return Number.isNaN(date.getTime()) ? null : `${date.getMonth() + 1}월 ${date.getDate()}일`;
 }
 
+/** 초단기실황에서 기온과 강수. 기온이 없으면 null */
+export function currentWeather(items: { category: string; obsrValue: string }[]) {
+  const value = (category: string) => Number(items.find((i) => i.category === category)?.obsrValue ?? NaN);
+  const temperature = value('T1H');
+  const precipitation = value('PTY');
+  if (Number.isNaN(temperature)) return null;
+  const sky: 'clear' | 'rain' | 'snow' = [1, 2, 5, 6].includes(precipitation) ? 'rain' : [3, 7].includes(precipitation) ? 'snow' : 'clear';
+  return { temperature: Math.round(temperature), sky };
+}
+
 export const joinMeta = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ');
 
 /** 받침이 있으면 "을", 없으면 "를" */
@@ -22,5 +32,5 @@ export function withObjectParticle(name: string): string {
   return name + (code % 28 ? '을' : '를');
 }
 
-/** RN 에는 word-break: keep-all 이 없어 한글과 붙은 글자 사이에 줄바꿈 금지 문자(U+2060)를 넣는다 */
-export const keepAll = (s: string) => s.replace(/(?<=[가-힣])(?=\S)|(?<=\S)(?=[가-힣])/g, '\u2060');
+/** RN 에는 word-break: keep-all 이 없어 한글과 붙은 글자 사이에 줄바꿈 금지 문자(U+2060)를 넣는다. 가운뎃점 뒤는 끊어도 된다 */
+export const keepAll = (s: string) => s.replace(/(?<=[가-힣])(?=\S)|(?<=[^\s·])(?=[가-힣])/g, '\u2060');

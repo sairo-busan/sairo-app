@@ -17,8 +17,11 @@ export type ArticleListItem = {
   coverImage?: string | null;
   category: string | null;
   author: string | null;
+  authorId: string | null;
   publishedAt: string;
+  updatedAt: string;
   placeCount: number;
+  tags: string[];
   areaNames: string[];
 };
 
@@ -64,6 +67,26 @@ export async function getJson<T>(path: string, signal: AbortSignal): Promise<T> 
     signal.removeEventListener('abort', abort);
   }
 }
+
+/** 서버는 에디터 글과 사용자 글을 따로 준다. 함께 보이는 목록은 둘을 합쳐 고친 날 순으로 놓는다 */
+export async function getArticles(query: string, signal: AbortSignal): Promise<ArticleListItem[]> {
+  const kinds = new URLSearchParams(query).has('kind') ? [''] : ['&kind=editor', '&kind=user'];
+  const lists = await Promise.all(kinds.map((kind) => getJson<ArticleListItem[]>(`/api/curations?limit=50&${query}${kind}`, signal)));
+  return lists.flat().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export type HomeArticles = { heroes: ArticleListItem[]; editors: ArticleListItem[]; count: number; newCategories: (string | null)[] };
+
+const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1000;
+
+export async function getHomeArticles(_: string, signal: AbortSignal): Promise<HomeArticles> {
+  const [heroes, editors, all] = await Promise.all(['hero=1', 'kind=editor', ''].map((query) => getArticles(query, signal)));
+  const isNew = (a: ArticleListItem) => Date.now() - Date.parse(a.publishedAt) < NEW_FOR_MS;
+  return { heroes, editors, count: all.length, newCategories: all.filter(isNew).map((a) => a.category) };
+}
+
+/** GET /api/weather. 기상청 초단기실황을 그대로 준다. T1H 는 기온, PTY 는 강수 형태(0 이면 없음) */
+export type Weather = { items: { category: string; obsrValue: string }[] };
 
 /** 서버가 한 번에 받는 ID 는 300개까지다. 넘는 몫은 조용히 버리므로 나눠 부른다 */
 const IDS_PER_REQUEST = 100;

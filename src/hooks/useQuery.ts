@@ -3,7 +3,8 @@ import { getJson, NotFoundError } from '@/lib/api';
 
 type Result<T> = { status: 'ok'; data: T } | { status: 'error' } | { status: 'notFound' };
 
-export function useQuery<T>(path: string) {
+/** load 는 컴포넌트 밖에 둔 함수여야 한다. 렌더마다 새로 만들면 계속 다시 부른다 */
+export function useQuery<T>(path: string, load: (path: string, signal: AbortSignal) => Promise<T> = getJson) {
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<{ key: string; result: Result<T> } | null>(null);
   const key = `${attempt} ${path}`;
@@ -13,12 +14,12 @@ export function useQuery<T>(path: string) {
     const settle = (result: Result<T>) => {
       if (!controller.signal.aborted) setSettled({ key, result });
     };
-    getJson<T>(path, controller.signal).then(
+    load(path, controller.signal).then(
       (data) => settle({ status: 'ok', data }),
       (error) => settle({ status: error instanceof NotFoundError ? 'notFound' : 'error' }),
     );
     return () => controller.abort();
-  }, [key, path]);
+  }, [key, path, load]);
 
   const result = settled?.key === key ? settled.result : ({ status: 'loading' } as const);
   return { ...result, retry: () => setAttempt((n) => n + 1) };
