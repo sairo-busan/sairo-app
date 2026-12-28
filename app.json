@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "SAIRO Dev",
+    "slug": "sairo-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "sairoapp",
+    "userInterfaceStyle": "light",
+    "ios": { "bundleIdentifier": "com.sairo.app.dev" },
+    "android": { "package": "com.sairo.app.dev", "predictiveBackGestureEnabled": false },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      ["expo-splash-screen", { "backgroundColor": "#ffffff" }],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Pretendard",
+                "fontDefinitions": [
+                  { "path": "./assets/fonts/Pretendard-Regular.otf", "weight": 400 },
+                  { "path": "./assets/fonts/Pretendard-Medium.otf", "weight": 500 },
+                  { "path": "./assets/fonts/Pretendard-Bold.otf", "weight": 700 }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": [
+              "./assets/fonts/Pretendard-Regular.otf",
+              "./assets/fonts/Pretendard-Medium.otf",
+              "./assets/fonts/Pretendard-Bold.otf"
+            ]
+          }
+        }
+      ],
+      "expo-image",
+      "expo-sqlite"
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}
