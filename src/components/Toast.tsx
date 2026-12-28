@@ -1,43 +1,55 @@
 import { useEffect } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter, useSegments } from 'expo-router';
+import { useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createStore, useStore } from '@/lib/store';
 import { color, GUTTER, radius, TABBAR_HEIGHT, text } from '@/theme';
 
-const store = createStore<{ message: string; linkToSaved: boolean } | null>(null);
+type ToastAction = { label: string; onPress: () => void };
 
-export function showToast(message: string, { linkToSaved = false } = {}) {
-  store.set({ message, linkToSaved });
+const store = createStore<{ message: string; action?: ToastAction } | null>(null);
+
+export function showToast(message: string, action?: ToastAction) {
+  store.set({ message, action });
   AccessibilityInfo.announceForAccessibility(message);
 }
 
+export const hideToast = () => store.set(null);
+
 export function Toast() {
-  const router = useRouter();
   const toast = useStore(store);
   const inTabs = useSegments()[0] === '(tabs)';
   const { bottom } = useSafeAreaInsets();
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => store.set(null), 3000);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout>;
+    let replaced = false;
+    // TalkBack 을 켜면 기기가 더 긴 시간을 권한다
+    AccessibilityInfo.getRecommendedTimeoutMillis(3000).then((ms) => {
+      if (!replaced) timer = setTimeout(hideToast, ms);
+    });
+    return () => {
+      replaced = true;
+      clearTimeout(timer);
+    };
   }, [toast]);
 
   if (!toast) return null;
+  const { message, action } = toast;
   return (
     <View style={[styles.box, { bottom: bottom + 8 + (inTabs ? TABBAR_HEIGHT : 0) }]}>
-      <Text style={[text.label, styles.message]}>{toast.message}</Text>
-      {toast.linkToSaved && (
+      <Text style={[text.label, styles.message]}>{message}</Text>
+      {action && (
         <Pressable
           onPress={() => {
-            store.set(null);
-            router.dismissTo('/saved');
+            hideToast();
+            action.onPress();
           }}
           accessibilityRole="button"
           style={({ pressed }) => [styles.action, pressed && { backgroundColor: color.press }]}
         >
-          <Text style={[text.label, { color: color.page, fontWeight: '700' }]}>저장한 곳 보기</Text>
+          <Text style={[text.label, { color: color.page, fontWeight: '700' }]}>{action.label}</Text>
         </Pressable>
       )}
     </View>

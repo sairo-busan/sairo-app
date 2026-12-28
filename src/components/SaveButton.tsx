@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { Bookmark } from 'lucide-react-native';
-import { toggleSavedPlace, useSaved } from '@/hooks/useSaved';
+import { setPlaceSaved, useSaved } from '@/hooks/useSaved';
 import { color, radius, text } from '@/theme';
 
 /** 저장 · 해제는 색이 아니라 채움과 테두리로 가른다 */
@@ -8,7 +8,7 @@ export function SaveButton({ id, name, labeled }: { id: string; name: string; la
   const saved = useSaved().some((p) => p.id === id);
   return (
     <Pressable
-      onPress={() => toggleSavedPlace(id, name)}
+      onPress={() => setPlaceSaved(id, name, !saved)}
       accessibilityRole="button"
       accessibilityState={{ selected: saved }}
       accessibilityLabel={saved ? `${name} 저장 해제` : `${name} 저장`}

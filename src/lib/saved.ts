@@ -17,8 +17,8 @@ export function parseSaved(raw: string | null): SavedPlace[] {
   }
 }
 
-export function toggleSaved(saved: SavedPlace[], id: string, now = new Date()): SavedPlace[] {
-  return saved.some((p) => p.id === id)
-    ? saved.filter((p) => p.id !== id)
-    : [{ id, savedAt: now.toISOString() }, ...saved];
+/** 이미 그 상태면 그대로 둔다. 재시도가 겹쳐도 반대로 뒤집히거나 저장 시각이 바뀌지 않는다 */
+export function withSaved(saved: SavedPlace[], id: string, on: boolean, now = new Date()): SavedPlace[] {
+  if (saved.some((p) => p.id === id) === on) return saved;
+  return on ? [{ id, savedAt: now.toISOString() }, ...saved] : saved.filter((p) => p.id !== id);
 }
