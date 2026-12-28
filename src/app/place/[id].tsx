@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { DetailScreen } from '@/components/DetailScreen';
 import { SaveButton } from '@/components/SaveButton';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
+import { Text } from '@/components/Text';
 import { useQuery } from '@/hooks/useQuery';
 import type { PlaceDetail } from '@/lib/api';
 import { color, GUTTER, text } from '@/theme';

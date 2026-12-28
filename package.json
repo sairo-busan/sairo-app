@@ -13,7 +13,7 @@
     "sample": "node scripts/sample-server.mjs",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/saved.test.ts"
+    "test": "node --test \"src/lib/*.test.ts\""
   },
   "dependencies": {
     "expo": "~58.1.5",

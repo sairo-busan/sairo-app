@@ -1,10 +1,11 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ArticleListItem } from '@/lib/api';
 import { joinMeta, monthDay } from '@/lib/display';
 import { color, radius, text } from '@/theme';
 import { Photo } from './Photo';
+import { Text } from './Text';
 
 export function ArticleCard({ article }: { article: ArticleListItem }) {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function ArticleCard({ article }: { article: ArticleListItem }) {
       {article.coverImage && <Photo url={article.coverImage} style={StyleSheet.absoluteFill} />}
       {article.placeCount > 0 && (
         <View style={styles.badge}>
-          <Text style={[text.caption, { color: color.ink, fontWeight: '500' }]}>장소 {article.placeCount}곳</Text>
+          <Text style={[text.caption, { color: color.ink, fontWeight: '500' }]}>{`장소 ${article.placeCount}곳`}</Text>
         </View>
       )}
       <View style={[styles.texts, article.coverImage && styles.textsOnPhoto]}>

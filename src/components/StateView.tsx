@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { color, GUTTER, radius, text } from '@/theme';
+import { Text } from './Text';
 
 /** 빈 화면 · 오류. 문구와 버튼으로 둘을 가른다 */
 export function StateView({

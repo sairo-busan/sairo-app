@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSavedRows } from '@/hooks/useSavedRows';
 import { color, GUTTER, text } from '@/theme';
@@ -6,6 +6,7 @@ import { PlaceRow } from './PlaceRow';
 import { SaveButton } from './SaveButton';
 import { Skeleton } from './Skeleton';
 import { LoadError, StateView } from './StateView';
+import { Text } from './Text';
 import { useToastSpace } from './Toast';
 
 /** 저장 탭과 「저장한 곳 보기」가 함께 쓰는 목록 */
@@ -34,7 +35,7 @@ export function SavedList() {
           )
         }
         ListFooterComponent={
-          !pending ? undefined : failed ? <LoadError onRetry={retry} /> : <Skeleton bars={[{ height: 64 }, { height: 64 }]} />
+          !pending ? undefined : failed ? <LoadError onRetry={retry} /> : <View style={styles.loading}><Skeleton bars={[{ height: 64 }, { height: 64 }]} /></View>
         }
       />
     </View>
@@ -54,5 +55,6 @@ function MissingRow({ id }: { id: string }) {
 const styles = StyleSheet.create({
   title: { paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: 16 },
   list: { flexGrow: 1, gap: 12, paddingHorizontal: GUTTER - 4, paddingBottom: 48 },
+  loading: { marginHorizontal: 4 - GUTTER },
   missing: { flexDirection: 'row', alignItems: 'center', minHeight: 72, paddingLeft: 4 },
 });

@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createStore, useStore } from '@/lib/store';
 import { color, GUTTER, radius, TABBAR_HEIGHT, text } from '@/theme';
+import { Text } from './Text';
 
 type ToastAction = { label: string; onPress: () => void };
 

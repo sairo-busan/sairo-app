@@ -21,3 +21,6 @@ export function withObjectParticle(name: string): string {
   if (code < 0 || code > 11171) return `${name}을(를)`;
   return name + (code % 28 ? '을' : '를');
 }
+
+/** RN 에는 word-break: keep-all 이 없어 한글과 붙은 글자 사이에 줄바꿈 금지 문자(U+2060)를 넣는다 */
+export const keepAll = (s: string) => s.replace(/(?<=[가-힣])(?=\S)|(?<=\S)(?=[가-힣])/g, '\u2060');

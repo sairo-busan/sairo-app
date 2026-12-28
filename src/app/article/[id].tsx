@@ -1,10 +1,11 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { DetailScreen } from '@/components/DetailScreen';
 import { Photo } from '@/components/Photo';
 import { PlaceRow } from '@/components/PlaceRow';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
+import { Text } from '@/components/Text';
 import { useQuery } from '@/hooks/useQuery';
 import type { Article, ArticleBlock } from '@/lib/api';
 import { joinMeta, monthDay } from '@/lib/display';
