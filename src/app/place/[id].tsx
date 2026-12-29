@@ -1,6 +1,7 @@
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Navigation, type LucideIcon } from 'lucide-react-native';
+import { ListPlus, Navigation, type LucideIcon } from 'lucide-react-native';
+import { openCourseSheet } from '@/components/CourseSheet';
 import { DetailScreen } from '@/components/DetailScreen';
 import { SaveButton } from '@/components/SaveButton';
 import { Skeleton } from '@/components/Skeleton';
@@ -38,6 +39,7 @@ export default function PlaceScreen() {
         <View style={{ flex: 1 }}>
           <SaveButton id={place.contentId} name={place.nameKo} labeled />
         </View>
+        <Action Icon={ListPlus} label="코스에 담기" onPress={() => openCourseSheet(place.contentId)} />
         <Action Icon={Navigation} label="길찾기" onPress={() => openDirections(place)} />
       </View>
     </DetailScreen>

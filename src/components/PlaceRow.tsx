@@ -1,19 +1,16 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import type { Place } from '@/lib/api';
-import { districtOf, thumbnailOf } from '@/lib/display';
+import { districtOf } from '@/lib/display';
 import { color, radius, text } from '@/theme';
-import { Photo } from './Photo';
 import { SaveButton } from './SaveButton';
 import { Text } from './Text';
+import { Thumb } from './Thumb';
 
 /** 누르면 장소 상세, 북마크는 저장만 한다. 글 안에서는 테두리 카드로 그린다 */
 export function PlaceRow({ place, card }: { place: Place; card?: boolean }) {
   const router = useRouter();
   const district = districtOf(place.addr1);
-  const thumbnail = thumbnailOf(place);
-  const thumbStyle = card ? styles.thumbCard : styles.thumb;
   return (
     <View style={[styles.row, card && styles.card]}>
       <Pressable
@@ -22,11 +19,7 @@ export function PlaceRow({ place, card }: { place: Place; card?: boolean }) {
         accessibilityLabel={[place.title, district].filter(Boolean).join(', ')}
         style={({ pressed }) => [styles.link, pressed && { backgroundColor: color.surface }]}
       >
-        {thumbnail ? (
-          <Photo url={thumbnail} style={thumbStyle} />
-        ) : (
-          <Image source={require('../../assets/place-1x1.svg')} accessible={false} style={thumbStyle} />
-        )}
+        <Thumb place={place} style={card ? styles.thumbCard : styles.thumb} />
         <View style={{ flex: 1 }}>
           <Text style={text.bodyMedium}>{place.title}</Text>
           {district && <Text style={text.labelSm}>{district}</Text>}

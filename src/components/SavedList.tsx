@@ -1,6 +1,7 @@
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSavedRows } from '@/hooks/useSavedRows';
+import { usePlaces } from '@/hooks/usePlaces';
+import { useSaved } from '@/hooks/useSaved';
 import { color, GUTTER, text } from '@/theme';
 import { PlaceRow } from './PlaceRow';
 import { SaveButton } from './SaveButton';
@@ -13,7 +14,7 @@ import { useToastSpace } from './Toast';
 export function SavedList() {
   const router = useRouter();
   const toastSpace = useToastSpace();
-  const { rows, failed, retry } = useSavedRows();
+  const { rows, failed, retry } = usePlaces(useSaved().map((p) => p.id));
   const loaded = rows.filter((row) => row.place !== undefined);
   const pending = rows.length > loaded.length;
 
