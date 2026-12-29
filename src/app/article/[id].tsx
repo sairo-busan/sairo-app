@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   gone: { padding: 12, borderRadius: radius.lg, backgroundColor: color.surface, color: color.subOnSurface },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: GUTTER, paddingTop: 20 },
   tag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, backgroundColor: color.surface },
-  moreHead: { flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: GUTTER - 12 },
+  moreHead: { flexDirection: 'row', alignItems: 'center', paddingBottom: 4, paddingLeft: GUTTER, paddingRight: GUTTER - 12 },
   all: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   more: { gap: 12, paddingHorizontal: GUTTER },
   places: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 32 },
