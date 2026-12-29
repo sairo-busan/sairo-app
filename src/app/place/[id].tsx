@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ListPlus, Navigation, type LucideIcon } from 'lucide-react-native';
 import { openCourseSheet } from '@/components/CourseSheet';
 import { DetailScreen } from '@/components/DetailScreen';
@@ -10,7 +10,7 @@ import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { showToast } from '@/components/Toast';
 import { useQuery } from '@/hooks/useQuery';
-import type { PlaceDetail } from '@/lib/api';
+import type { ArticleListItem, PlaceDetail } from '@/lib/api';
 import { directionsUrl, placeMeta } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
@@ -62,7 +62,40 @@ export default function PlaceScreen() {
           <Text style={text.body}>{place.addr1}</Text>
         </Section>
       )}
+      <ArticlesInPlace placeId={place.contentId} />
     </DetailScreen>
+  );
+}
+
+const FIRST = 3;
+
+/** 조회에 실패하면 묶음을 통째로 뺀다 */
+function ArticlesInPlace({ placeId }: { placeId: string }) {
+  const router = useRouter();
+  const query = useQuery<ArticleListItem[]>(`/api/place/${placeId}/articles`);
+  const [all, setAll] = useState(false);
+  if (query.status !== 'ok' || query.data.length === 0) return null;
+  return (
+    <Section title="이 장소가 나온 글">
+      <View>
+        {(all ? query.data : query.data.slice(0, FIRST)).map((article) => (
+          <Pressable
+            key={article.id}
+            onPress={() => router.push({ pathname: '/article/[id]', params: { id: article.id } })}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.article, pressed && { backgroundColor: color.surface }]}
+          >
+            <Text style={text.bodyMedium}>{article.title}</Text>
+            <Text style={text.labelSm}>{`장소 ${article.placeCount}곳`}</Text>
+          </Pressable>
+        ))}
+        {!all && query.data.length > FIRST && (
+          <Pressable onPress={() => setAll(true)} accessibilityRole="button" style={({ pressed }) => [styles.more, pressed && { backgroundColor: color.surface }]}>
+            <Text style={[text.label, { color: color.sub }]}>더보기</Text>
+          </Pressable>
+        )}
+      </View>
+    </Section>
   );
 }
 
@@ -95,6 +128,8 @@ function Action({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onP
 const styles = StyleSheet.create({
   head: { gap: 4, paddingHorizontal: GUTTER, paddingTop: 20 },
   tip: { flexDirection: 'row', gap: 6 },
+  article: { minHeight: 48, paddingVertical: 8, borderRadius: radius.md },
+  more: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   section: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 24 },
   actions: { flexDirection: 'row', paddingHorizontal: 8, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
   action: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: radius.md },

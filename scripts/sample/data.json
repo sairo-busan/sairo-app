@@ -1,6 +1,7 @@
 {
   "weather": { "T1H": "18", "PTY": "0" },
   "places": [
+    { "id": "sample:bare", "title": "[샘플] 이름만 있는 가게", "addr1": null, "image": null, "desc": null },
     { "id": "sample:amisan", "title": "아미산전망대", "placeType": "전망", "tips": ["계단보다 엘리베이터 쪽이 편해요", "해 지기 30분 전이 가장 붐벼요", null], "addr1": "부산광역시 사하구 다대낙조2길 77", "mapX": 128.9607, "mapY": 35.0527, "image": "/amisan.jpg", "desc": "낙동강이 바다와 만나는 모래섬을 내려다보는 전망대예요." },
     { "id": "sample:dadaepo", "title": "다대포해수욕장", "placeType": "바다", "addr1": "부산광역시 사하구 몰운대1길 14", "mapX": 128.9655, "mapY": 35.0467, "image": "/dadaepo.jpg", "desc": null },
     { "id": "sample:molundae", "title": "몰운대", "addr1": "부산광역시 사하구 다대동", "mapX": 128.9668, "mapY": 35.039, "image": null, "desc": null },
@@ -67,7 +68,7 @@
       "title": "국물 앞에서 말이 없어졌다, 돼지국밥 세 그릇", "summary": "맑은 국물부터 진한 국물까지",
       "coverImage": "/food.jpg", "category": "맛집", "author": "샘플 에디터",
       "publishedAt": "2026-12-16T03:00:00.000Z", "updatedAt": "2026-12-18T03:00:00.000Z",
-      "tags": ["국밥"], "areaNames": ["부평동"], "placeIds": ["sample:gukje", "sample:jokbal"],
+      "tags": ["국밥"], "areaNames": ["부평동"], "placeIds": ["sample:bupyeong", "sample:gukje", "sample:jokbal"],
       "blocks": [
         { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 처음이라면 맑은 국물부터 시작해요." },
         { "type": "place", "placeId": "sample:gukje" }
