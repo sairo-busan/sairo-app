@@ -30,6 +30,7 @@ export default function PlaceScreen() {
 
   const place = query.data;
   const meta = placeMeta(place);
+  const tips = [place.tipsKo.route, place.tipsKo.photo, place.tipsKo.caution].filter((tip) => tip !== null);
   return (
     <DetailScreen photo={place.images[0] ?? null} photoHeight={240}>
       <View style={styles.head}>
@@ -44,6 +45,18 @@ export default function PlaceScreen() {
         <Action Icon={ListPlus} label="코스에 담기" onPress={() => openCourseSheet(place.contentId)} />
         <Action Icon={Navigation} label="길찾기" onPress={() => openDirections(place)} />
       </View>
+      {tips.length > 0 && (
+        <Section title="알아두면 좋아요">
+          <View style={{ gap: 4 }}>
+            {tips.map((tip) => (
+              <View key={tip} style={styles.tip}>
+                <Text accessible={false} style={text.body}>·</Text>
+                <Text style={[text.body, { flex: 1 }]}>{tip}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
+      )}
       {place.addr1 && (
         <Section title="위치">
           <Text style={text.body}>{place.addr1}</Text>
@@ -81,6 +94,7 @@ function Action({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onP
 
 const styles = StyleSheet.create({
   head: { gap: 4, paddingHorizontal: GUTTER, paddingTop: 20 },
+  tip: { flexDirection: 'row', gap: 6 },
   section: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 24 },
   actions: { flexDirection: 'row', paddingHorizontal: 8, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
   action: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: radius.md },
