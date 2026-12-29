@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { Place } from '@/lib/api';
-import { districtOf } from '@/lib/display';
+import { placeMeta } from '@/lib/display';
 import { color, radius, text } from '@/theme';
 import { SaveButton } from './SaveButton';
 import { Text } from './Text';
@@ -10,20 +10,20 @@ import { Thumb } from './Thumb';
 /** 누르면 장소 상세, 북마크는 저장만 한다. 글 안에서는 테두리 카드로, 코스에서는 order 를 받아 순번과 함께 그린다 */
 export function PlaceRow({ place, card, order }: { place: Place; card?: boolean; order?: number }) {
   const router = useRouter();
-  const district = districtOf(place.addr1);
+  const meta = placeMeta(place);
   return (
     <View style={[styles.row, card && styles.card]}>
       <Pressable
         onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.contentId } })}
         accessibilityRole="button"
-        accessibilityLabel={[order && `${order}번`, place.title, district].filter(Boolean).join(', ')}
+        accessibilityLabel={[order && `${order}번`, place.title, meta].filter(Boolean).join(', ')}
         style={({ pressed }) => [styles.link, pressed && { backgroundColor: color.surface }]}
       >
         {order && <Order value={order} />}
         <Thumb place={place} style={card || order ? styles.thumbSmall : styles.thumb} />
         <View style={{ flex: 1 }}>
           <Text style={text.bodyMedium}>{place.title}</Text>
-          {district && <Text style={text.labelSm}>{district}</Text>}
+          {meta !== '' && <Text style={text.labelSm}>{meta}</Text>}
         </View>
       </Pressable>
       <SaveButton id={place.contentId} name={place.title} />

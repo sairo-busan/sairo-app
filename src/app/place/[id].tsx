@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { ListPlus, Navigation, type LucideIcon } from 'lucide-react-native';
@@ -10,7 +11,7 @@ import { Text } from '@/components/Text';
 import { showToast } from '@/components/Toast';
 import { useQuery } from '@/hooks/useQuery';
 import type { PlaceDetail } from '@/lib/api';
-import { directionsUrl } from '@/lib/display';
+import { directionsUrl, placeMeta } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 export default function PlaceScreen() {
@@ -28,11 +29,12 @@ export default function PlaceScreen() {
   }
 
   const place = query.data;
+  const meta = placeMeta(place);
   return (
     <DetailScreen photo={place.images[0] ?? null} photoHeight={240}>
       <View style={styles.head}>
         <Text accessibilityRole="header" style={text.title1}>{place.nameKo}</Text>
-        {place.addr1 && <Text style={[text.body, { color: color.sub }]}>{place.addr1}</Text>}
+        {meta !== '' && <Text style={text.labelSm}>{meta}</Text>}
         {place.descKo && <Text style={text.body}>{place.descKo}</Text>}
       </View>
       <View style={styles.actions}>
@@ -42,7 +44,21 @@ export default function PlaceScreen() {
         <Action Icon={ListPlus} label="코스에 담기" onPress={() => openCourseSheet(place.contentId)} />
         <Action Icon={Navigation} label="길찾기" onPress={() => openDirections(place)} />
       </View>
+      {place.addr1 && (
+        <Section title="위치">
+          <Text style={text.body}>{place.addr1}</Text>
+        </Section>
+      )}
     </DetailScreen>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={text.title3}>{title}</Text>
+      {children}
+    </View>
   );
 }
 
@@ -65,6 +81,7 @@ function Action({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onP
 
 const styles = StyleSheet.create({
   head: { gap: 4, paddingHorizontal: GUTTER, paddingTop: 20 },
+  section: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 24 },
   actions: { flexDirection: 'row', paddingHorizontal: 8, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
   action: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: radius.md },
   actionLabel: { textAlign: 'center', color: color.ink },

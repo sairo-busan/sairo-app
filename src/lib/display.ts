@@ -3,6 +3,9 @@ import type { Place, PlaceDetail } from './api';
 /** "부산광역시 중구 …" → "중구" */
 export const districtOf = (addr1: string | null) => addr1?.split(' ')[1] ?? null;
 
+/** "시장 · 중구" */
+export const placeMeta = (place: { placeType: string | null; addr1: string | null }) => joinMeta(place.placeType, districtOf(place.addr1));
+
 export const thumbnailOf = (place: Place) => place.firstImage ?? place.images[0] ?? null;
 
 /** 관광공사 사진 주소는 http 로 오는데 앱은 평문 통신을 막는다 */
