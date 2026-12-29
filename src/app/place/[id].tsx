@@ -29,7 +29,7 @@ export default function PlaceScreen() {
 
   const place = query.data;
   return (
-    <DetailScreen photo={place.images[0]} photoHeight={240}>
+    <DetailScreen photo={place.images[0] ?? null} photoHeight={240}>
       <View style={styles.head}>
         <Text accessibilityRole="header" style={text.title1}>{place.nameKo}</Text>
         {place.addr1 && <Text style={[text.body, { color: color.sub }]}>{place.addr1}</Text>}

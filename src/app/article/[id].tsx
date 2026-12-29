@@ -37,7 +37,7 @@ export default function ArticleScreen() {
   const others = article.places.filter((p) => !inBody.has(p.contentId));
 
   return (
-    <DetailScreen photo={article.coverImage} photoHeight={320}>
+    <DetailScreen photo={article.coverImage ?? null} photoHeight={320}>
       <View style={styles.head}>
         {topic !== '' && <Text style={text.caption}>{topic}</Text>}
         <Text accessibilityRole="header" style={text.title1}>{article.title}</Text>
