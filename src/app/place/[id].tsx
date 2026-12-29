@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ListPlus, Navigation, type LucideIcon } from 'lucide-react-native';
 import { openCourseSheet } from '@/components/CourseSheet';
 import { DetailScreen } from '@/components/DetailScreen';
+import { ReelsInPlace } from '@/components/ReelsInPlace';
 import { SaveButton } from '@/components/SaveButton';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
@@ -45,6 +46,7 @@ export default function PlaceScreen() {
         <Action Icon={ListPlus} label="코스에 담기" onPress={() => openCourseSheet(place.contentId)} />
         <Action Icon={Navigation} label="길찾기" onPress={() => openDirections(place)} />
       </View>
+      <ReelsInPlace placeId={place.contentId} />
       {tips.length > 0 && (
         <Section title="알아두면 좋아요">
           <View style={{ gap: 4 }}>

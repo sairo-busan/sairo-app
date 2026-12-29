@@ -69,6 +69,8 @@ createServer((req, res) => {
     const id = decodeURIComponent(inPlace[1]);
     return send(200, articles.filter((a) => a.placeIds.includes(id)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(toItem));
   }
+  const filmed = url.pathname.match(/^\/api\/place\/([^/]+)\/videos$/);
+  if (filmed) return send(200, videos.filter((v) => v.placeIds.includes(decodeURIComponent(filmed[1]))).map(toVideo));
   const place = url.pathname.startsWith('/api/place/') && byId(decodeURIComponent(url.pathname.slice('/api/place/'.length)));
   if (place) {
     return send(200, {
