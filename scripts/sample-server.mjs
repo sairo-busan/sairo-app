@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
 const dir = new URL('./sample/', import.meta.url);
-const { places, articles, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
+const { places, authors, articles, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
 const port = Number(process.env.PORT ?? 4010);
 
 createServer((req, res) => {
@@ -50,6 +50,12 @@ createServer((req, res) => {
       ),
       places: article.placeIds.map(byId).filter(Boolean).map(toPlace),
     });
+  }
+  // 서버에 아직 없는 API 다. 응답 모양은 화면에 맞춰 정했다
+  const author = url.pathname.startsWith('/api/authors/') && authors.find((a) => a.id === url.pathname.slice('/api/authors/'.length));
+  if (author) {
+    const written = articles.filter((a) => a.authorId === author.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return send(200, { ...author, articles: written.map(toItem) });
   }
   if (url.pathname === '/api/places/by-ids') {
     return send(200, (query.get('ids') ?? '').split(',').map(byId).filter(Boolean).map(toPlace));

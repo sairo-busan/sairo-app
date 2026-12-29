@@ -36,6 +36,16 @@ export type Article = Omit<ArticleListItem, 'placeCount'> & {
   places: Place[];
 };
 
+/** GET /api/authors/[id]. 샘플 서버에만 있다. articles 는 고친 날 순이다 */
+export type Author = {
+  id: string;
+  name: string;
+  image: string | null;
+  activity: string | null;
+  bio: string | null;
+  articles: ArticleListItem[];
+};
+
 /** GET /api/place/[id] */
 export type PlaceDetail = {
   contentId: string;
