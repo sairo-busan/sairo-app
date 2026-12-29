@@ -1,19 +1,23 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import { color, GUTTER, radius, text } from '@/theme';
 import { Text } from './Text';
 
 /** 빈 화면 · 오류. 문구와 버튼으로 둘을 가른다 */
 export function StateView({
+  Icon,
   title,
   body,
   action,
 }: {
+  Icon?: LucideIcon;
   title: string;
   body: string;
   action?: { label: string; onPress: () => void };
 }) {
   return (
     <View style={styles.box}>
+      {Icon && <Icon size={36} strokeWidth={1.5} color={color.sub} />}
       <Text accessibilityRole="header" style={[text.title3, styles.center]}>{title}</Text>
       <Text style={[text.body, styles.center, { color: color.sub }]}>{body}</Text>
       {action && (
