@@ -1,15 +1,22 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 import { BackHeader } from './BackHeader';
 import { Photo } from './Photo';
 import { useToastSpace } from './Toast';
 
-/** 상세 화면의 틀. 헤더는 고정이고 그 아래만 스크롤한다 */
+const HEADER_HEIGHT = 56;
+
+/** 상세 화면의 틀. 사진 위에서는 원형 뒤로 버튼만 뜨고, 사진을 지나면 본문을 가리지 않게 흰 헤더로 바뀐다 */
 export function DetailScreen({ photo, photoHeight = 0, children }: { photo?: string | null; photoHeight?: number; children: ReactNode }) {
   const toastSpace = useToastSpace();
+  const [pastPhoto, setPastPhoto] = useState(false);
   return (
-    <BackHeader>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: toastSpace }}>
+    <BackHeader overlay={photo ? (pastPhoto ? 'bar' : 'circle') : undefined}>
+      <ScrollView
+        onScroll={(e) => setPastPhoto(e.nativeEvent.contentOffset.y > photoHeight - HEADER_HEIGHT)}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: toastSpace }}
+      >
         {photo && <Photo url={photo} style={{ height: photoHeight }} />}
         {children}
       </ScrollView>
