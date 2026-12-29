@@ -42,8 +42,8 @@ export function currentWeather(items: { category: string; obsrValue: string }[])
 
 export const joinMeta = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ');
 
-/** 웹의 장소 화면. 글과 글쓴이는 웹에 화면이 없어 공유할 주소가 없다 */
-export const placeUrl = (contentId: string) => `https://cultural-fit-busan.vercel.app/ko/place/${encodeURIComponent(contentId)}`;
+/** 공유할 웹 주소. 글(article)은 웹에 화면이 없어 아직 열리지 않는 임시 주소다 */
+export const webUrl = (kind: 'place' | 'article', id: string) => `https://cultural-fit-busan.vercel.app/ko/${kind}/${encodeURIComponent(id)}`;
 
 /** 카카오맵 웹 주소. 좌표가 있으면 길찾기, 없으면 이름과 주소로 검색한다. 이름의 쉼표는 좌표 구분과 섞이므로 지운다 */
 export function directionsUrl({ nameKo, addr1, mapX, mapY }: PlaceDetail): string {

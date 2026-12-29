@@ -5,12 +5,13 @@ import { ArticleTile } from '@/components/ArticleTile';
 import { DetailScreen } from '@/components/DetailScreen';
 import { Photo } from '@/components/Photo';
 import { PlaceRow } from '@/components/PlaceRow';
+import { openShareSheet } from '@/components/ShareSheet';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useQuery } from '@/hooks/useQuery';
 import type { Article, ArticleBlock, ArticleListItem, Author } from '@/lib/api';
-import { joinMeta, month } from '@/lib/display';
+import { joinMeta, month, webUrl } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 export default function ArticleScreen() {
@@ -37,7 +38,11 @@ export default function ArticleScreen() {
   const others = article.places.filter((p) => !inBody.has(p.contentId));
 
   return (
-    <DetailScreen photo={article.coverImage ?? null} photoHeight={320}>
+    <DetailScreen
+      photo={article.coverImage ?? null}
+      photoHeight={320}
+      onShare={() => openShareSheet({ title: article.title, meta: article.author ?? '', image: article.coverImage ?? null, url: webUrl('article', article.id) })}
+    >
       <View style={styles.head}>
         {topic !== '' && <Text style={text.caption}>{topic}</Text>}
         <Text accessibilityRole="header" style={text.title1}>{article.title}</Text>

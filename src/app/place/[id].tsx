@@ -13,7 +13,7 @@ import { Text } from '@/components/Text';
 import { showToast } from '@/components/Toast';
 import { useQuery } from '@/hooks/useQuery';
 import type { ArticleListItem, PlaceDetail } from '@/lib/api';
-import { directionsUrl, placeMeta, placeUrl } from '@/lib/display';
+import { directionsUrl, placeMeta, webUrl } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 export default function PlaceScreen() {
@@ -49,7 +49,7 @@ export default function PlaceScreen() {
         <Action
           Icon={Share}
           label="공유"
-          onPress={() => openShareSheet({ title: place.nameKo, meta, image: place.images[0] ?? null, url: placeUrl(place.contentId) })}
+          onPress={() => openShareSheet({ title: place.nameKo, meta, image: place.images[0] ?? null, url: webUrl('place', place.contentId) })}
         />
       </View>
       <ReelsInPlace placeId={place.contentId} />
