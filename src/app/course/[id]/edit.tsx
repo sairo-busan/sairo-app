@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type LayoutRectangle, type ScrollViewInstance } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, View, type LayoutRectangle, type ScrollViewInstance } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import { CircleMinus, Equal, Plus } from 'lucide-react-native';
@@ -31,6 +31,14 @@ export default function CourseEditScreen() {
     return <StateView title="코스를 찾을 수 없어요" body="이 기기에 저장된 코스가 아니에요" action={{ label: '돌아가기', onPress: () => router.back() }} />;
   }
 
+  /** 끌기를 못 쓰는 화면낭독기 사용자를 위해 한 칸씩 옮긴다 */
+  const step = (from: number, by: number) => {
+    const to = Math.max(1, Math.min(from + by, rows.length - 1));
+    const next = moveRow(rows, from, to);
+    setRows(next);
+    const day = dayOf(next, to);
+    AccessibilityInfo.announceForAccessibility(`${day}일차 ${to - next.lastIndexOf(null, to)}번째`);
+  };
   const finish = () => {
     if (setCourseDays(id, toDays(rows))) router.back();
   };
@@ -47,7 +55,7 @@ export default function CourseEditScreen() {
             {row === null ? (
               <Text accessibilityRole="header" style={[text.bodyMedium, styles.day]}>{`${dayOf(rows, i)}일차`}</Text>
             ) : (
-              <PlaceItem place={places.get(row)} index={i} drag={drag} onRemove={() => setRows(rows.filter((r) => r !== row))} />
+              <PlaceItem place={places.get(row)} index={i} drag={drag} onStep={(by) => step(i, by)} onRemove={() => setRows(rows.filter((r) => r !== row))} />
             )}
           </DragRow>
         ))}
@@ -167,7 +175,7 @@ function DragRow({ index, drag, onLayout, children }: { index: number; drag: Dra
   );
 }
 
-function PlaceItem({ place, index, drag, onRemove }: { place?: Place | null; index: number; drag: Drag; onRemove: () => void }) {
+function PlaceItem({ place, index, drag, onStep, onRemove }: { place?: Place | null; index: number; drag: Drag; onStep: (by: 1 | -1) => void; onRemove: () => void }) {
   const pan = usePanGesture({
     runOnJS: true,
     minDistance: 0,
@@ -193,7 +201,13 @@ function PlaceItem({ place, index, drag, onRemove }: { place?: Place | null; ind
         {meta !== '' && <Text style={text.labelSm}>{meta}</Text>}
       </View>
       <GestureDetector gesture={pan}>
-        <View accessible accessibilityLabel={`${name} 순서 바꾸기`} style={styles.icon}>
+        <View
+          accessible
+          accessibilityLabel={`${name} 순서 바꾸기`}
+          accessibilityActions={[{ name: 'up', label: '위로' }, { name: 'down', label: '아래로' }]}
+          onAccessibilityAction={(e) => onStep(e.nativeEvent.actionName === 'up' ? -1 : 1)}
+          style={styles.icon}
+        >
           <Equal size={24} strokeWidth={1.7} color={color.sub} />
         </View>
       </GestureDetector>
