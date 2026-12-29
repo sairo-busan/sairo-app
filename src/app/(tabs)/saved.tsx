@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CourseGrid } from '@/components/CourseGrid';
 import { SavedList } from '@/components/SavedList';
 import { Text } from '@/components/Text';
 import { color, GUTTER, text } from '@/theme';
@@ -26,7 +27,7 @@ export default function SavedTab() {
           </Pressable>
         ))}
       </View>
-      {tab === '장소' && <SavedList />}
+      {tab === '장소' ? <SavedList /> : <CourseGrid />}
     </View>
   );
 }

@@ -13,11 +13,12 @@ import { hideToast } from './Toast';
 import { Text } from './Text';
 import { Thumb } from './Thumb';
 
-const store = createStore<{ placeId: string; creating: boolean } | null>(null);
+const store = createStore<{ placeId?: string; creating: boolean } | null>(null);
 
-export function openCourseSheet(placeId: string) {
+/** 담을 장소가 없으면 새 코스 이름부터 묻는다 */
+export function openCourseSheet(placeId?: string) {
   hideToast();
-  store.set({ placeId, creating: false });
+  store.set({ placeId, creating: !placeId });
 }
 
 const close = () => store.set(null);
@@ -29,12 +30,12 @@ export function CourseSheet() {
   if (!sheet) return null;
   const { placeId, creating } = sheet;
   return (
-    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={creating ? () => store.set({ placeId, creating: false }) : close}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={placeId && creating ? () => store.set({ placeId, creating: false }) : close}>
       <KeyboardAvoidingView behavior="padding" style={[styles.screen, { paddingTop: top + 16 }]}>
         <Pressable accessibilityLabel="닫기" accessibilityRole="button" onPress={close} style={[StyleSheet.absoluteFill, styles.dim]} />
         <View style={[styles.sheet, { paddingBottom: bottom + 16 }]}>
           <View style={styles.handle} />
-          {creating ? <NewCourse placeId={placeId} /> : <CourseList placeId={placeId} />}
+          {placeId && !creating ? <CourseList placeId={placeId} /> : <NewCourse placeId={placeId} />}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -99,7 +100,7 @@ function Title({ children }: { children: string }) {
   );
 }
 
-function NewCourse({ placeId }: { placeId: string }) {
+function NewCourse({ placeId }: { placeId?: string }) {
   const [name, setName] = useState('');
   const [empty, setEmpty] = useState(false);
   const submit = () => {
@@ -135,7 +136,7 @@ function NewCourse({ placeId }: { placeId: string }) {
           accessibilityRole="button"
           style={({ pressed }) => [styles.submit, pressed && { backgroundColor: color.press }]}
         >
-          <Text style={[text.bodyMedium, { color: color.page }]}>만들고 담기</Text>
+          <Text style={[text.bodyMedium, { color: color.page }]}>{placeId ? '만들고 담기' : '만들기'}</Text>
         </Pressable>
       </View>
     </ScrollView>
