@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { CourseSheet } from '@/components/CourseSheet';
+import { ShareSheet } from '@/components/ShareSheet';
 import { Toast } from '@/components/Toast';
 
 export default function RootLayout() {
@@ -10,6 +11,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }} />
       <Toast />
       <CourseSheet />
+      <ShareSheet />
     </>
   );
 }

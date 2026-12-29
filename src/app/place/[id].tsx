@@ -1,18 +1,19 @@
 import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ListPlus, Navigation, type LucideIcon } from 'lucide-react-native';
+import { ListPlus, Navigation, Share, type LucideIcon } from 'lucide-react-native';
 import { openCourseSheet } from '@/components/CourseSheet';
 import { DetailScreen } from '@/components/DetailScreen';
 import { ReelsInPlace } from '@/components/ReelsInPlace';
 import { SaveButton } from '@/components/SaveButton';
+import { openShareSheet } from '@/components/ShareSheet';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { showToast } from '@/components/Toast';
 import { useQuery } from '@/hooks/useQuery';
 import type { ArticleListItem, PlaceDetail } from '@/lib/api';
-import { directionsUrl, placeMeta } from '@/lib/display';
+import { directionsUrl, placeMeta, placeUrl } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 export default function PlaceScreen() {
@@ -45,6 +46,11 @@ export default function PlaceScreen() {
         </View>
         <Action Icon={ListPlus} label="코스에 담기" onPress={() => openCourseSheet(place.contentId)} />
         <Action Icon={Navigation} label="길찾기" onPress={() => openDirections(place)} />
+        <Action
+          Icon={Share}
+          label="공유"
+          onPress={() => openShareSheet({ title: place.nameKo, meta, image: place.images[0] ?? null, url: placeUrl(place.contentId) })}
+        />
       </View>
       <ReelsInPlace placeId={place.contentId} />
       {tips.length > 0 && (

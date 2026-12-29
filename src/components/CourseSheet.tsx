@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Plus, X } from 'lucide-react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addToCourse, createCourse, reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
 import { courseSummary, type Course } from '@/lib/courses';
 import { thumbnailOf } from '@/lib/display';
 import { createStore, useStore } from '@/lib/store';
 import { color, GUTTER, radius, text } from '@/theme';
+import { Sheet } from './Sheet';
 import { LoadError } from './StateView';
 import { hideToast } from './Toast';
 import { Text } from './Text';
@@ -26,19 +26,12 @@ const close = () => store.set(null);
 /** 어느 화면에서든 openCourseSheet 로 연다 */
 export function CourseSheet() {
   const sheet = useStore(store);
-  const { top, bottom } = useSafeAreaInsets();
   if (!sheet) return null;
   const { placeId, creating } = sheet;
   return (
-    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={placeId && creating ? () => store.set({ placeId, creating: false }) : close}>
-      <KeyboardAvoidingView behavior="padding" style={[styles.screen, { paddingTop: top + 16 }]}>
-        <Pressable accessibilityLabel="닫기" accessibilityRole="button" onPress={close} style={[StyleSheet.absoluteFill, styles.dim]} />
-        <View style={[styles.sheet, { paddingBottom: bottom + 16 }]}>
-          <View style={styles.handle} />
-          {placeId && !creating ? <CourseList placeId={placeId} /> : <NewCourse placeId={placeId} />}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    <Sheet onClose={close} onBack={placeId && creating ? () => store.set({ placeId, creating: false }) : close}>
+      {placeId && !creating ? <CourseList placeId={placeId} /> : <NewCourse placeId={placeId} />}
+    </Sheet>
   );
 }
 
@@ -144,10 +137,6 @@ function NewCourse({ placeId }: { placeId?: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, justifyContent: 'flex-end' },
-  dim: { backgroundColor: 'rgba(0,0,0,0.45)' },
-  sheet: { flexShrink: 1, borderTopLeftRadius: radius.xl2, borderTopRightRadius: radius.xl2, backgroundColor: color.page },
-  handle: { alignSelf: 'center', width: 36, height: 4, marginVertical: 10, borderRadius: radius.full, backgroundColor: color.line },
   head: { flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: GUTTER - 14 },
   close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10 },
