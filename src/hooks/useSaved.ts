@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { openCourseSheet } from '@/components/CourseSheet';
 import { hideToast, showToast } from '@/components/Toast';
 import { withObjectParticle } from '@/lib/display';
 import { persisted } from '@/lib/persisted';
@@ -19,6 +19,6 @@ export function setPlaceSaved(id: string, name: string, on: boolean) {
     });
     return;
   }
-  if (on) showToast(`${withObjectParticle(name)} 저장했어요`, { label: '저장한 곳 보기', onPress: () => router.push('/saved-places') });
+  if (on) showToast(`${withObjectParticle(name)} 저장했어요`, { label: '코스에 담기', onPress: () => openCourseSheet(id) });
   else hideToast();
 }

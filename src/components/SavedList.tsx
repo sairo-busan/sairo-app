@@ -10,7 +10,6 @@ import { LoadError, StateView } from './StateView';
 import { Text } from './Text';
 import { useToastSpace } from './Toast';
 
-/** 저장 탭과 「저장한 곳 보기」가 함께 쓰는 목록 */
 export function SavedList() {
   const router = useRouter();
   const toastSpace = useToastSpace();
