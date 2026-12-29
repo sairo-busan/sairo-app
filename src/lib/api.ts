@@ -41,6 +41,8 @@ export type PlaceDetail = {
   contentId: string;
   nameKo: string;
   addr1: string | null;
+  mapX: number | null;
+  mapY: number | null;
   images: string[];
   descKo: string | null;
 };

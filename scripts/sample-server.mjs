@@ -57,7 +57,8 @@ createServer((req, res) => {
   const place = url.pathname.startsWith('/api/place/') && byId(decodeURIComponent(url.pathname.slice('/api/place/'.length)));
   if (place) {
     return send(200, {
-      contentId: place.id, nameKo: place.title, addr1: place.addr1, images: place.image ? [image(place.image)] : [], descKo: place.desc,
+      contentId: place.id, nameKo: place.title, addr1: place.addr1, mapX: place.mapX ?? null, mapY: place.mapY ?? null,
+      images: place.image ? [image(place.image)] : [], descKo: place.desc,
     });
   }
   send(404, { error: '찾을 수 없습니다' });

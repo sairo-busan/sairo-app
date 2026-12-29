@@ -1,15 +1,15 @@
 {
   "weather": { "T1H": "18", "PTY": "0" },
   "places": [
-    { "id": "sample:amisan", "title": "아미산전망대", "addr1": "부산광역시 사하구 다대낙조2길 77", "image": "/amisan.jpg", "desc": "낙동강이 바다와 만나는 모래섬을 내려다보는 전망대예요." },
-    { "id": "sample:dadaepo", "title": "다대포해수욕장", "addr1": "부산광역시 사하구 몰운대1길 14", "image": "/dadaepo.jpg", "desc": null },
-    { "id": "sample:molundae", "title": "몰운대", "addr1": "부산광역시 사하구 다대동", "image": null, "desc": null },
-    { "id": "sample:bupyeong", "title": "부평깡통시장", "addr1": "부산광역시 중구 부평1길 48", "image": "/market.jpg", "desc": "낮에는 어묵 골목, 밤에는 야시장" },
-    { "id": "sample:gukje", "title": "국제시장 먹자골목", "addr1": "부산광역시 중구 국제시장2길", "image": "/food.jpg", "desc": "좌판 앞에 서서 먹는 비빔당면 골목이에요." },
+    { "id": "sample:amisan", "title": "아미산전망대", "addr1": "부산광역시 사하구 다대낙조2길 77", "mapX": 128.9607, "mapY": 35.0527, "image": "/amisan.jpg", "desc": "낙동강이 바다와 만나는 모래섬을 내려다보는 전망대예요." },
+    { "id": "sample:dadaepo", "title": "다대포해수욕장", "addr1": "부산광역시 사하구 몰운대1길 14", "mapX": 128.9655, "mapY": 35.0467, "image": "/dadaepo.jpg", "desc": null },
+    { "id": "sample:molundae", "title": "몰운대", "addr1": "부산광역시 사하구 다대동", "mapX": 128.9668, "mapY": 35.039, "image": null, "desc": null },
+    { "id": "sample:bupyeong", "title": "부평깡통시장", "addr1": "부산광역시 중구 부평1길 48", "mapX": 129.0261, "mapY": 35.1016, "image": "/market.jpg", "desc": "낮에는 어묵 골목, 밤에는 야시장" },
+    { "id": "sample:gukje", "title": "국제시장 먹자골목", "addr1": "부산광역시 중구 국제시장2길", "mapX": 129.0283, "mapY": 35.101, "image": "/food.jpg", "desc": "좌판 앞에 서서 먹는 비빔당면 골목이에요." },
     { "id": "sample:jokbal", "title": "부평족발골목", "addr1": "부산광역시 중구 광복로", "image": null, "desc": null },
-    { "id": "sample:huinyeoul", "title": "흰여울문화마을", "addr1": "부산광역시 영도구 흰여울길", "image": "/cafe.jpg", "desc": "바다 절벽을 따라 카페가 이어지는 골목이에요." },
-    { "id": "sample:gwangalli", "title": "광안리해수욕장", "addr1": "부산광역시 수영구 광안해변로 219", "image": "/night.jpg", "desc": "해가 지면 다리 불빛이 바다에 비쳐요." },
-    { "id": "sample:beomeosa", "title": "범어사", "addr1": "부산광역시 금정구 범어사로 250", "image": "/temple.jpg", "desc": "금정산 자락의 오래된 절이에요." }
+    { "id": "sample:huinyeoul", "title": "흰여울문화마을", "addr1": "부산광역시 영도구 흰여울길", "mapX": 129.0445, "mapY": 35.0785, "image": "/cafe.jpg", "desc": "바다 절벽을 따라 카페가 이어지는 골목이에요." },
+    { "id": "sample:gwangalli", "title": "광안리해수욕장", "addr1": "부산광역시 수영구 광안해변로 219", "mapX": 129.1186, "mapY": 35.1532, "image": "/night.jpg", "desc": "해가 지면 다리 불빛이 바다에 비쳐요." },
+    { "id": "sample:beomeosa", "title": "범어사", "addr1": "부산광역시 금정구 범어사로 250", "mapX": 129.0682, "mapY": 35.2839, "image": "/temple.jpg", "desc": "금정산 자락의 오래된 절이에요." }
   ],
   "articles": [
     {

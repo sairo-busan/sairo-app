@@ -1,4 +1,4 @@
-import type { Place } from './api';
+import type { Place, PlaceDetail } from './api';
 
 /** "부산광역시 중구 …" → "중구" */
 export const districtOf = (addr1: string | null) => addr1?.split(' ')[1] ?? null;
@@ -24,6 +24,13 @@ export function currentWeather(items: { category: string; obsrValue: string }[])
 }
 
 export const joinMeta = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ');
+
+/** 카카오맵 웹 주소. 좌표가 있으면 길찾기, 없으면 이름과 주소로 검색한다. 이름의 쉼표는 좌표 구분과 섞이므로 지운다 */
+export function directionsUrl({ nameKo, addr1, mapX, mapY }: PlaceDetail): string {
+  return mapX != null && mapY != null
+    ? `https://map.kakao.com/link/to/${encodeURIComponent(nameKo.replaceAll(',', ' '))},${mapY},${mapX}`
+    : `https://map.kakao.com/link/search/${encodeURIComponent([nameKo, addr1].filter(Boolean).join(' '))}`;
+}
 
 /** 받침이 있으면 "을", 없으면 "를" */
 export function withObjectParticle(name: string): string {

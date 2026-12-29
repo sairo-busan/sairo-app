@@ -15,7 +15,7 @@ export function SaveButton({ id, name, labeled }: { id: string; name: string; la
       style={({ pressed }) => [styles.button, pressed && { backgroundColor: color.surface }]}
     >
       <Bookmark size={24} strokeWidth={1.7} color={color.ink} fill={saved ? color.ink : 'none'} />
-      {labeled && <Text style={text.caption}>{saved ? '저장됨' : '저장'}</Text>}
+      {labeled && <Text style={[text.caption, { color: color.ink }]}>{saved ? '저장됨' : '저장'}</Text>}
     </Pressable>
   );
 }
