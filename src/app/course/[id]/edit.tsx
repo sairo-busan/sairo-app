@@ -1,7 +1,9 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, type LayoutRectangle, type ScrollViewInstance } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CircleMinus, Plus } from 'lucide-react-native';
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
+import { CircleMinus, Equal, Plus } from 'lucide-react-native';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
@@ -10,7 +12,7 @@ import { Thumb } from '@/components/Thumb';
 import { setCourseDays, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
 import type { Place } from '@/lib/api';
-import { toDays, toRows, type Row } from '@/lib/courses';
+import { moveRow, toDays, toRows, type Row } from '@/lib/courses';
 import { placeMeta } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
@@ -22,6 +24,7 @@ export default function CourseEditScreen() {
   const course = useCourses().find((c) => c.id === id);
   const [rows, setRows] = useState<Row[]>(() => toRows(course?.days ?? []));
   const places = new Map(usePlaces(rows.filter((row) => row !== null)).rows.map((row) => [row.id, row.place]));
+  const drag = useRowDrag(rows, setRows);
   const dayCount = rows.filter((row) => row === null).length;
 
   if (!course) {
@@ -32,20 +35,22 @@ export default function CourseEditScreen() {
     if (setCourseDays(id, toDays(rows))) router.back();
   };
   return (
-    <View style={{ flex: 1, paddingTop: top, backgroundColor: color.page }}>
+    <GestureHandlerRootView style={{ flex: 1, paddingTop: top, backgroundColor: color.page }}>
       <View style={styles.header}>
         <TextButton label="취소" onPress={() => router.back()} />
         <Text accessibilityRole="header" style={[text.bodyMedium, styles.title]}>코스 편집</Text>
         <TextButton label="완료" onPress={finish} />
       </View>
-      <ScrollView contentContainerStyle={{ paddingBottom: bottom + 48 }}>
-        {rows.map((row, i) =>
-          row === null ? (
-            <Text key={`day${dayOf(rows, i)}`} accessibilityRole="header" style={[text.bodyMedium, styles.day]}>{`${dayOf(rows, i)}일차`}</Text>
-          ) : (
-            <PlaceItem key={row} place={places.get(row)} onRemove={() => setRows(rows.filter((r) => r !== row))} />
-          ),
-        )}
+      <ScrollView {...drag.scrollProps} contentContainerStyle={{ paddingBottom: bottom + 48 }}>
+        {rows.map((row, i) => (
+          <DragRow key={keyOf(rows, i)} index={i} drag={drag} onLayout={(layout) => drag.setLayout(keyOf(rows, i), layout)}>
+            {row === null ? (
+              <Text accessibilityRole="header" style={[text.bodyMedium, styles.day]}>{`${dayOf(rows, i)}일차`}</Text>
+            ) : (
+              <PlaceItem place={places.get(row)} index={i} drag={drag} onRemove={() => setRows(rows.filter((r) => r !== row))} />
+            )}
+          </DragRow>
+        ))}
         <Pressable
           onPress={() => setRows([...rows, null])}
           accessibilityRole="button"
@@ -55,13 +60,121 @@ export default function CourseEditScreen() {
           <Text style={text.bodyMedium}>{`${dayCount + 1}일차 추가`}</Text>
         </Pressable>
       </ScrollView>
-    </View>
+    </GestureHandlerRootView>
   );
 }
 
 const dayOf = (rows: Row[], index: number) => rows.slice(0, index + 1).filter((row) => row === null).length;
 
-function PlaceItem({ place, onRemove }: { place?: Place | null; onRemove: () => void }) {
+const keyOf = (rows: Row[], index: number) => rows[index] ?? `day${dayOf(rows, index)}`;
+
+const EDGE = 96;
+const SCROLL_STEP = 8;
+
+type Drag = ReturnType<typeof useRowDrag>;
+
+/**
+ * 끄는 동안에는 줄을 transform 으로만 옮기고, 놓을 때 한 번 순서를 바꾼다.
+ * 손가락이 화면 위아래 끝에 있으면 목록을 스크롤하고 그만큼 끄는 줄도 함께 옮긴다
+ */
+function useRowDrag(rows: Row[], setRows: (rows: Row[]) => void) {
+  const offset = useSharedValue(0);
+  const [active, setActive] = useState<{ from: number; to: number; height: number } | null>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const layouts = useRef(new Map<string, LayoutRectangle>());
+  const view = useRef({ scrollY: 0, contentHeight: 0, height: 0, pageY: 0 });
+  const finger = useRef({ from: 0, to: 0, translation: 0, startScroll: 0, pageY: 0 });
+  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+
+  useEffect(() => () => clearInterval(timer.current), []);
+
+  const update = () => {
+    const f = finger.current;
+    const moved = f.translation + view.current.scrollY - f.startScroll;
+    offset.set(moved);
+    const centers = rows.map((_, i) => {
+      const layout = layouts.current.get(keyOf(rows, i));
+      return layout ? layout.y + layout.height / 2 : 0;
+    });
+    const center = centers[f.from] + moved;
+    const to = Math.max(1, centers.filter((c, i) => i !== f.from && c < center).length);
+    if (to === f.to) return;
+    f.to = to;
+    setActive((a) => a && { ...a, to });
+  };
+
+  const autoScroll = () => {
+    const v = view.current;
+    const y = finger.current.pageY - v.pageY;
+    const step = y < EDGE ? -SCROLL_STEP : y > v.height - EDGE ? SCROLL_STEP : 0;
+    const next = Math.max(0, Math.min(v.scrollY + step, v.contentHeight - v.height));
+    if (step === 0 || next === v.scrollY) return;
+    v.scrollY = next;
+    scroll.current?.scrollTo({ y: next, animated: false });
+    update();
+  };
+
+  return {
+    offset,
+    active,
+    setLayout: (key: string, layout: LayoutRectangle) => void layouts.current.set(key, layout),
+    start(from: number, pageY: number) {
+      clearInterval(timer.current);
+      finger.current = { from, to: from, translation: 0, startScroll: view.current.scrollY, pageY };
+      offset.set(0);
+      setActive({ from, to: from, height: layouts.current.get(keyOf(rows, from))?.height ?? 0 });
+      timer.current = setInterval(() => autoScroll(), 16);
+    },
+    move(translation: number, pageY: number) {
+      finger.current.translation = translation;
+      finger.current.pageY = pageY;
+      update();
+    },
+    end(canceled: boolean) {
+      clearInterval(timer.current);
+      const { from, to } = finger.current;
+      if (!canceled && from !== to) setRows(moveRow(rows, from, to));
+      offset.set(0);
+      setActive(null);
+    },
+    scrollProps: {
+      ref: scroll,
+      scrollEventThrottle: 16,
+      onScroll: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+        if (!active) view.current.scrollY = e.nativeEvent.contentOffset.y;
+      },
+      onContentSizeChange: (_: number, height: number) => void (view.current.contentHeight = height),
+      onLayout: (e: { nativeEvent: { layout: LayoutRectangle } }) => {
+        view.current.height = e.nativeEvent.layout.height;
+        scroll.current?.measureInWindow((_x: number, y: number) => void (view.current.pageY = y));
+      },
+    },
+  };
+}
+
+/** 끄는 동안 줄의 구조가 바뀌면 손짓이 끊긴다. 늘 같은 뷰에 스타일만 바꾼다 */
+function DragRow({ index, drag, onLayout, children }: { index: number; drag: Drag; onLayout: (layout: LayoutRectangle) => void; children: ReactNode }) {
+  const { active, offset } = drag;
+  const lifted = active?.from === index;
+  let shift = 0;
+  if (active && index > active.from && index <= active.to) shift = -active.height;
+  if (active && index < active.from && index >= active.to) shift = active.height;
+  const moved = useAnimatedStyle(() => ({ transform: [{ translateY: lifted ? offset.get() : shift }] }));
+  return (
+    <Animated.View onLayout={(e) => onLayout(e.nativeEvent.layout)} style={[moved, lifted && styles.lifted]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+function PlaceItem({ place, index, drag, onRemove }: { place?: Place | null; index: number; drag: Drag; onRemove: () => void }) {
+  const pan = usePanGesture({
+    runOnJS: true,
+    minDistance: 0,
+    onActivate: (e) => drag.start(index, e.absoluteY),
+    onUpdate: (e) => drag.move(e.translationY, e.absoluteY),
+    onDeactivate: (e) => drag.end(e.canceled),
+  });
   const name = place ? place.title : place === null ? '지금은 볼 수 없는 장소예요' : '불러오고 있어요';
   const meta = place ? placeMeta(place) : '';
   return (
@@ -79,6 +192,11 @@ function PlaceItem({ place, onRemove }: { place?: Place | null; onRemove: () => 
         <Text style={text.bodyMedium}>{name}</Text>
         {meta !== '' && <Text style={text.labelSm}>{meta}</Text>}
       </View>
+      <GestureDetector gesture={pan}>
+        <View accessible accessibilityLabel={`${name} 순서 바꾸기`} style={styles.icon}>
+          <Equal size={24} strokeWidth={1.7} color={color.sub} />
+        </View>
+      </GestureDetector>
     </View>
   );
 }
@@ -88,6 +206,7 @@ const styles = StyleSheet.create({
   title: { flex: 1, textAlign: 'center', fontWeight: '700' },
   day: { paddingHorizontal: GUTTER, paddingTop: 16, paddingBottom: 4, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 8, backgroundColor: color.page },
+  lifted: { zIndex: 1, elevation: 6, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, backgroundColor: color.page },
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   thumb: { width: 48, height: 48, marginRight: 12, borderRadius: radius.md },
   add: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, marginTop: 8, paddingHorizontal: GUTTER },
