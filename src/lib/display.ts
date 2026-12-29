@@ -13,6 +13,11 @@ export function monthDay(iso: string): string | null {
   return Number.isNaN(date.getTime()) ? null : `${date.getMonth() + 1}월 ${date.getDate()}일`;
 }
 
+export function month(iso: string): string | null {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : `${date.getMonth() + 1}월`;
+}
+
 /** 초단기실황에서 기온과 강수. 기온이 없으면 null */
 export function currentWeather(items: { category: string; obsrValue: string }[]) {
   const value = (category: string) => Number(items.find((i) => i.category === category)?.obsrValue ?? NaN);
@@ -23,7 +28,7 @@ export function currentWeather(items: { category: string; obsrValue: string }[])
   return { temperature: Math.round(temperature), sky };
 }
 
-export const joinMeta = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ');
+export const joinMeta = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ');
 
 /** 카카오맵 웹 주소. 좌표가 있으면 길찾기, 없으면 이름과 주소로 검색한다. 이름의 쉼표는 좌표 구분과 섞이므로 지운다 */
 export function directionsUrl({ nameKo, addr1, mapX, mapY }: PlaceDetail): string {

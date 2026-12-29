@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { AuthorRow } from '@/components/AuthorRow';
 import { DetailScreen } from '@/components/DetailScreen';
 import { Photo } from '@/components/Photo';
 import { PlaceRow } from '@/components/PlaceRow';
@@ -7,13 +8,15 @@ import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useQuery } from '@/hooks/useQuery';
-import type { Article, ArticleBlock } from '@/lib/api';
-import { joinMeta, monthDay } from '@/lib/display';
+import type { Article, ArticleBlock, Author } from '@/lib/api';
+import { joinMeta } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useQuery<Article>(`/api/curations/${id}`);
+  const authorId = query.status === 'ok' ? query.data.authorId : null;
+  const authorQuery = useQuery<Author>(authorId ? `/api/authors/${authorId}` : null);
 
   if (query.status !== 'ok') {
     return (
@@ -27,7 +30,8 @@ export default function ArticleScreen() {
 
   const article = query.data;
   const topic = joinMeta(article.category, article.areaNames[0]);
-  const byline = joinMeta(article.author, monthDay(article.publishedAt));
+  // 글쓴이 조회에 실패해도 글은 그대로 읽는다
+  const author = authorQuery.status === 'ok' ? authorQuery.data : null;
   const inBody = new Set(article.blocks.flatMap((b) => (b.type === 'place' ? [b.placeId] : [])));
   const others = article.places.filter((p) => !inBody.has(p.contentId));
 
@@ -36,7 +40,7 @@ export default function ArticleScreen() {
       <View style={styles.head}>
         {topic !== '' && <Text style={text.caption}>{topic}</Text>}
         <Text accessibilityRole="header" style={text.title1}>{article.title}</Text>
-        {byline !== '' && <Text style={text.caption}>{byline}</Text>}
+        <AuthorRow name={article.author} author={author} publishedAt={article.publishedAt} />
       </View>
       <View style={styles.body}>
         {article.blocks.map((block, i) => <Block key={i} block={block} />)}
