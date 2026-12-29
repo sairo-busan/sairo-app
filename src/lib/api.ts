@@ -37,6 +37,19 @@ export type Article = Omit<ArticleListItem, 'placeCount'> & {
   places: Place[];
 };
 
+/** GET /api/videos/[id]. duration 은 ISO 8601 (`PT3M24S`) */
+export type Video = {
+  videoId: string;
+  title: string;
+  channelTitle: string;
+  thumbnail: string | null;
+  duration: string;
+  isShort: boolean;
+  embeddable: boolean;
+};
+
+export type VideoDetail = Video & { places: Place[] };
+
 /** GET /api/authors/[id]. 샘플 서버에만 있다. articles 는 고친 날 순이다 */
 export type Author = {
   id: string;

@@ -16,6 +16,11 @@
     { "id": "sample-walker", "name": "@샘플산책자", "image": null, "activity": "부산 12년차", "bio": "시장과 골목을 천천히 걸으며 글을 써요." },
     { "id": "sample-local", "name": "@샘플토박이", "image": null, "activity": null, "bio": null }
   ],
+  "videos": [
+    { "videoId": "M7lc1UVf-VE", "title": "[샘플] 깡통시장 입구부터 끝까지", "channelTitle": "샘플 채널", "thumbnail": "/market.jpg", "duration": "PT48S", "isShort": true, "embeddable": true, "placeIds": ["sample:bupyeong", "sample:jokbal", "sample:gukje"] },
+    { "videoId": "aqz-KE-bpKQ", "title": "[샘플] 가로 영상은 이렇게 보여요", "channelTitle": "샘플 채널", "thumbnail": "/food.jpg", "duration": "PT10M35S", "isShort": false, "embeddable": true, "placeIds": ["sample:gukje", "sample:bupyeong"] },
+    { "videoId": "sample-none", "title": "[샘플] 앱에서 재생할 수 없는 영상은 이렇게 보여요", "channelTitle": "샘플 채널", "thumbnail": null, "duration": "PT35S", "isShort": true, "embeddable": false, "placeIds": ["sample:bupyeong", "sample:bare"] }
+  ],
   "articles": [
     {
       "id": "sample-dadaepo-evening", "kind": "editor", "hero": true,

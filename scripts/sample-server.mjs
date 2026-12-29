@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
 const dir = new URL('./sample/', import.meta.url);
-const { places, authors, articles, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
+const { places, authors, articles, videos, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
 const port = Number(process.env.PORT ?? 4010);
 
 createServer((req, res) => {
@@ -60,6 +60,9 @@ createServer((req, res) => {
   if (url.pathname === '/api/places/by-ids') {
     return send(200, (query.get('ids') ?? '').split(',').map(byId).filter(Boolean).map(toPlace));
   }
+  const toVideo = ({ placeIds, ...v }) => ({ ...v, thumbnail: image(v.thumbnail) });
+  const video = url.pathname.startsWith('/api/videos/') && videos.find((v) => v.videoId === url.pathname.slice('/api/videos/'.length));
+  if (video) return send(200, { ...toVideo(video), places: video.placeIds.map(byId).filter(Boolean).map(toPlace) });
   // 서버에 아직 없는 API 다
   const inPlace = url.pathname.match(/^\/api\/place\/([^/]+)\/articles$/);
   if (inPlace) {

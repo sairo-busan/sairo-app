@@ -21,6 +21,15 @@ export function month(iso: string): string | null {
   return Number.isNaN(date.getTime()) ? null : `${date.getMonth() + 1}월`;
 }
 
+/** "PT3M24S" → "3:24". 읽을 수 없으면 null */
+export function playTime(iso: string): string | null {
+  const match = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  if (!match) return null;
+  const [h, m, s] = match.slice(1).map((n) => Number(n ?? 0));
+  const two = (n: number) => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
+}
+
 /** 초단기실황에서 기온과 강수. 기온이 없으면 null */
 export function currentWeather(items: { category: string; obsrValue: string }[]) {
   const value = (category: string) => Number(items.find((i) => i.category === category)?.obsrValue ?? NaN);
