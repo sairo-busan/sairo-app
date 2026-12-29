@@ -40,7 +40,7 @@ export default function CourseScreen() {
           action={{ label: '여행 글 보러 가기', onPress: () => router.dismissTo('/') }}
         />
       )}
-      {rows.length > 0 && course.days.map((day, i) => (
+      {rows.some((row) => row.place !== undefined) && course.days.map((day, i) => (
         <View key={i} style={styles.day}>
           {course.days.length > 1 && <Text accessibilityRole="header" style={[text.bodyMedium, styles.dayTitle]}>{`${i + 1}일차`}</Text>}
           {day.map((placeId, j) => {
