@@ -7,6 +7,7 @@ export type Place = {
   addr1: string | null;
   firstImage: string | null;
   images: string[];
+  placeType: string | null;
 };
 
 /** GET /api/curations */
@@ -55,6 +56,8 @@ export type PlaceDetail = {
   mapY: number | null;
   images: string[];
   descKo: string | null;
+  placeType: string | null;
+  tipsKo: { route: string | null; photo: string | null; caution: string | null };
 };
 
 export class NotFoundError extends Error {}

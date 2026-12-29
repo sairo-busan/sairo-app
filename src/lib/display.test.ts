@@ -19,7 +19,7 @@ test('기온이 있을 때만 날씨를 보이고, 비와 눈을 가른다', () 
 });
 
 test('길찾기는 좌표가 있으면 위도, 경도 순으로 넘기고 없으면 검색한다', () => {
-  const place = { contentId: '1', nameKo: '가,나', addr1: '중구', mapX: 129.1, mapY: 35.2, images: [], descKo: null };
+  const place = { contentId: '1', nameKo: '가,나', addr1: '중구', mapX: 129.1, mapY: 35.2, images: [], descKo: null, placeType: null, tipsKo: { route: null, photo: null, caution: null } };
   assert.equal(directionsUrl(place), `https://map.kakao.com/link/to/${encodeURIComponent('가 나')},35.2,129.1`);
   assert.equal(directionsUrl({ ...place, mapX: null }), `https://map.kakao.com/link/search/${encodeURIComponent('가,나 중구')}`);
 });

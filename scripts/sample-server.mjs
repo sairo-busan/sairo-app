@@ -15,7 +15,7 @@ createServer((req, res) => {
   };
   const image = (path) => path && url.origin + path;
   const byId = (id) => places.find((p) => p.id === id);
-  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [] });
+  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [], placeType: p.placeType ?? null });
   const toItem = ({ kind, hero, blocks, placeIds, ...a }) => ({ authorId: null, ...a, coverImage: image(a.coverImage), placeCount: placeIds.length });
 
   if (/^\/[a-z]+\.jpg$/.test(url.pathname)) {
@@ -60,11 +60,18 @@ createServer((req, res) => {
   if (url.pathname === '/api/places/by-ids') {
     return send(200, (query.get('ids') ?? '').split(',').map(byId).filter(Boolean).map(toPlace));
   }
+  // 서버에 아직 없는 API 다
+  const inPlace = url.pathname.match(/^\/api\/place\/([^/]+)\/articles$/);
+  if (inPlace) {
+    const id = decodeURIComponent(inPlace[1]);
+    return send(200, articles.filter((a) => a.placeIds.includes(id)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(toItem));
+  }
   const place = url.pathname.startsWith('/api/place/') && byId(decodeURIComponent(url.pathname.slice('/api/place/'.length)));
   if (place) {
     return send(200, {
       contentId: place.id, nameKo: place.title, addr1: place.addr1, mapX: place.mapX ?? null, mapY: place.mapY ?? null,
       images: place.image ? [image(place.image)] : [], descKo: place.desc,
+      placeType: place.placeType ?? null, tipsKo: { route: place.tips?.[0] ?? null, photo: place.tips?.[1] ?? null, caution: place.tips?.[2] ?? null },
     });
   }
   send(404, { error: '찾을 수 없습니다' });
