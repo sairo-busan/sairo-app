@@ -3,12 +3,10 @@ import { useRouter } from 'expo-router';
 import { Bookmark } from 'lucide-react-native';
 import { usePlaces } from '@/hooks/usePlaces';
 import { reloadSaved, useSaved } from '@/hooks/useSaved';
-import { color, GUTTER, text } from '@/theme';
-import { PlaceRow } from './PlaceRow';
-import { SaveButton } from './SaveButton';
+import { GUTTER } from '@/theme';
+import { MissingRow, PlaceRow } from './PlaceRow';
 import { Skeleton } from './Skeleton';
 import { LoadError, StateView } from './StateView';
-import { Text } from './Text';
 import { useToastSpace } from './Toast';
 
 export function SavedList() {
@@ -42,18 +40,7 @@ export function SavedList() {
   );
 }
 
-/** 서버에서 사라진 장소도 줄을 남겨 직접 해제할 수 있게 한다 */
-function MissingRow({ id }: { id: string }) {
-  return (
-    <View style={styles.missing}>
-      <Text style={[text.body, { flex: 1, color: color.sub }]}>지금은 볼 수 없는 장소예요</Text>
-      <SaveButton id={id} name="볼 수 없는 장소" />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   list: { flexGrow: 1, gap: 12, paddingTop: 16, paddingHorizontal: GUTTER - 4, paddingBottom: 48 },
   loading: { marginHorizontal: 4 - GUTTER },
-  missing: { flexDirection: 'row', alignItems: 'center', minHeight: 72, paddingLeft: 4 },
 });

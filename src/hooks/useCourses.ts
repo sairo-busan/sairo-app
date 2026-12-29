@@ -1,4 +1,5 @@
 import Storage from 'expo-sqlite/kv-store';
+import { router } from 'expo-router';
 import { showToast } from '@/components/Toast';
 import { hasPlace, parseCourses, withNewCourse, withPlace, type Course } from '@/lib/courses';
 import { persisted } from '@/lib/persisted';
@@ -13,22 +14,24 @@ export function reloadCourses() {
   if (!courses.load()) showToast('불러오지 못했어요');
 }
 
-function save(change: (current: Course[]) => Course[], done: string) {
+const viewCourse = (id: string) => ({ label: '코스 보기', onPress: () => router.push({ pathname: '/course/[id]', params: { id } }) });
+
+function save(change: (current: Course[]) => Course[], id: string, done: string) {
   try {
     courses.update(change);
   } catch {
-    showToast('기기에 저장하지 못했어요. 다시 눌러 주세요', { label: '다시 시도', onPress: () => save(change, done) });
+    showToast('기기에 저장하지 못했어요. 다시 눌러 주세요', { label: '다시 시도', onPress: () => save(change, id, done) });
     return;
   }
-  showToast(done);
+  showToast(done, viewCourse(id));
 }
 
 export function addToCourse(course: Course, placeId: string) {
-  if (hasPlace(course, placeId)) showToast(`이미 ${course.name}에 담겨 있어요`);
-  else save((current) => withPlace(current, course.id, placeId), `${course.name}에 담았어요`);
+  if (hasPlace(course, placeId)) showToast(`이미 ${course.name}에 담겨 있어요`, viewCourse(course.id));
+  else save((current) => withPlace(current, course.id, placeId), course.id, `${course.name}에 담았어요`);
 }
 
-export function createCourse(name: string, placeId: string) {
+export function createCourse(name: string, placeId?: string) {
   const id = Date.now().toString(36);
-  save((current) => withNewCourse(current, id, name, placeId), `${name.trim()}에 담았어요`);
+  save((current) => withNewCourse(current, id, name, placeId), id, placeId ? `${name.trim()}에 담았어요` : '새 코스를 만들었어요');
 }
