@@ -1,6 +1,7 @@
-import { StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AuthorRow } from '@/components/AuthorRow';
+import { ArticleTile } from '@/components/ArticleTile';
 import { DetailScreen } from '@/components/DetailScreen';
 import { Photo } from '@/components/Photo';
 import { PlaceRow } from '@/components/PlaceRow';
@@ -8,8 +9,8 @@ import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useQuery } from '@/hooks/useQuery';
-import type { Article, ArticleBlock, Author } from '@/lib/api';
-import { joinMeta } from '@/lib/display';
+import type { Article, ArticleBlock, ArticleListItem, Author } from '@/lib/api';
+import { joinMeta, month } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 export default function ArticleScreen() {
@@ -51,7 +52,41 @@ export default function ArticleScreen() {
           {others.map((place) => <PlaceRow key={place.contentId} place={place} card />)}
         </View>
       )}
+      {article.tags.length > 0 && (
+        <View style={styles.tags}>
+          {article.tags.map((tag) => (
+            <View key={tag} style={styles.tag}>
+              <Text style={[text.caption, { color: color.subOnSurface }]}>{`#${tag}`}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+      {author && <MoreArticles author={author} articles={author.articles.filter((a) => a.id !== article.id)} />}
     </DetailScreen>
+  );
+}
+
+function MoreArticles({ author, articles }: { author: Author; articles: ArticleListItem[] }) {
+  const router = useRouter();
+  if (articles.length === 0) return null;
+  return (
+    <View style={{ paddingTop: 28 }}>
+      <View style={styles.moreHead}>
+        <Text accessibilityRole="header" style={[text.title3, { flex: 1 }]}>{`${author.name}의 다른 글`}</Text>
+        <Pressable
+          onPress={() => router.push({ pathname: '/author/[id]', params: { id: author.id } })}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.all, pressed && { backgroundColor: color.surface }]}
+        >
+          <Text style={text.labelSm}>전체</Text>
+        </Pressable>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.more}>
+        {articles.map((a) => (
+          <ArticleTile key={a.id} article={a} meta={joinMeta(a.placeCount > 0 && `장소 ${a.placeCount}곳`, month(a.updatedAt))} />
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -80,5 +115,10 @@ const styles = StyleSheet.create({
   body: { gap: 16, paddingHorizontal: GUTTER, paddingTop: 20 },
   photo: { height: 220, borderRadius: radius.lg },
   gone: { padding: 12, borderRadius: radius.lg, backgroundColor: color.surface, color: color.subOnSurface },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: GUTTER, paddingTop: 20 },
+  tag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, backgroundColor: color.surface },
+  moreHead: { flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: GUTTER - 12 },
+  all: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
+  more: { gap: 12, paddingHorizontal: GUTTER },
   places: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 32 },
 });
