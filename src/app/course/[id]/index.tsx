@@ -5,6 +5,7 @@ import { MissingRow, PlaceRow } from '@/components/PlaceRow';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
+import { TextButton } from '@/components/TextButton';
 import { reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
 import { courseSummary } from '@/lib/courses';
@@ -28,7 +29,9 @@ export default function CourseScreen() {
   const places = new Map(rows.map((row) => [row.id, row.place]));
   const pending = rows.some((row) => row.place === undefined);
   return (
-    <DetailScreen>
+    <DetailScreen
+      right={rows.length > 0 && <TextButton label="편집" onPress={() => router.push({ pathname: '/course/[id]/edit', params: { id } })} />}
+    >
       <View style={styles.head}>
         <Text accessibilityRole="header" style={text.title1}>{course.name}</Text>
         <Text style={text.labelSm}>{courseSummary(course)}</Text>

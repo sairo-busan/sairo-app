@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, radius } from '@/theme';
 
 /** 고정된 뒤로 헤더와 그 아래 화면. overlay 면 화면 위에 겹쳐 그려, 모양이 바뀌어도 화면이 밀리지 않는다 */
-export function BackHeader({ children, overlay }: { children: ReactNode; overlay?: 'circle' | 'bar' }) {
+export function BackHeader({ children, overlay, right }: { children: ReactNode; right?: ReactNode; overlay?: 'circle' | 'bar' }) {
   const router = useRouter();
   const { top } = useSafeAreaInsets();
   const circle = overlay === 'circle';
@@ -25,6 +25,7 @@ export function BackHeader({ children, overlay }: { children: ReactNode; overlay
             </View>
           )}
         </Pressable>
+        {right}
       </View>
       {children}
     </View>
@@ -32,7 +33,7 @@ export function BackHeader({ children, overlay }: { children: ReactNode; overlay
 }
 
 const styles = StyleSheet.create({
-  header: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 6 },
+  header: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6 },
   bar: { borderBottomWidth: 1, borderBottomColor: color.hair, backgroundColor: color.page },
   overlay: { position: 'absolute', left: 0, right: 0, zIndex: 1 },
   back: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },

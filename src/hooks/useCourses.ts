@@ -31,6 +31,17 @@ export function addToCourse(course: Course, placeId: string) {
   else save((current) => withPlace(current, course.id, placeId), course.id, `${course.name}에 담았어요`);
 }
 
+/** 저장했으면 true */
+export function setCourseDays(id: string, days: string[][]): boolean {
+  try {
+    courses.update((current) => current.map((course) => (course.id === id ? { ...course, days } : course)));
+    return true;
+  } catch {
+    showToast('기기에 저장하지 못했어요. 다시 눌러 주세요');
+    return false;
+  }
+}
+
 export function createCourse(name: string, placeId?: string) {
   const id = Date.now().toString(36);
   save((current) => withNewCourse(current, id, name, placeId), id, placeId ? `${name.trim()}에 담았어요` : '새 코스를 만들었어요');
