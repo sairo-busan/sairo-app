@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Bookmark, House, Navigation } from 'lucide-react-native';
+import { Bookmark, House, Navigation, User } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, TABBAR_HEIGHT } from '@/theme';
 
@@ -33,6 +33,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color: tint, focused }) => (
             <Bookmark size={24} strokeWidth={1.7} color={tint as string} fill={focused ? color.ink : 'none'} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="me"
+        options={{
+          title: '내 정보',
+          tabBarIcon: ({ color: tint, focused }) => <User size={24} strokeWidth={1.7} color={tint as string} fill={focused ? color.ink : 'none'} />,
         }}
       />
     </Tabs>
