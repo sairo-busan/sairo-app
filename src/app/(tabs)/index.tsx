@@ -116,7 +116,18 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
 
       {editors.length > 0 && (
         <View style={styles.editors}>
-          <Text accessibilityRole="header" style={text.title3}>에디터 글</Text>
+          <View style={styles.editorsHead}>
+            <Text accessibilityRole="header" style={text.title3}>에디터 글</Text>
+            <Pressable
+              onPress={() => router.navigate({ pathname: '/articles', params: { kind: 'editor' } })}
+              accessibilityRole="button"
+              accessibilityLabel="에디터 글 전체 보기"
+              style={({ pressed }) => [styles.allEditors, pressed && { backgroundColor: color.surface }]}
+            >
+              <Text style={text.label}>전체 보기</Text>
+              <ChevronRight size={18} strokeWidth={1.7} color={color.ink} />
+            </Pressable>
+          </View>
           {editors.slice(0, EDITOR_ROWS).map((article) => (
             <ArticleRow
               key={article.id}
@@ -125,24 +136,8 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
               meta={joinMeta(article.author, article.placeCount > 0 ? `장소 ${article.placeCount}곳` : null)}
             />
           ))}
-          <Pressable
-            onPress={() => router.navigate({ pathname: '/articles', params: { kind: 'editor' } })}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.moreEditors, pressed && { backgroundColor: color.surface }]}
-          >
-            <Text style={text.label}>에디터 글 더 보기</Text>
-            <ChevronRight size={18} strokeWidth={1.7} color={color.ink} />
-          </Pressable>
         </View>
       )}
-
-      <Pressable
-        onPress={() => router.navigate('/articles')}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.all, pressed && { backgroundColor: color.surface }]}
-      >
-        <Text style={text.bodyMedium}>여행 글 전체 보기</Text>
-      </Pressable>
     </ScrollView>
   );
 }
@@ -222,17 +217,6 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', top: -4, right: -4, width: 18, height: 18, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: color.badge },
   badgeText: { ...text.caption, fontSize: 10, lineHeight: 14, fontWeight: '700', color: color.page },
   editors: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 32 },
-  moreEditors: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48, borderRadius: radius.md },
-  all: {
-    minHeight: 48,
-    marginTop: 8,
-    marginHorizontal: GUTTER,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: color.line,
-    borderRadius: radius.lg,
-  },
+  editorsHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8 },
+  allEditors: { flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 48, minHeight: 48, borderRadius: radius.md },
 });
