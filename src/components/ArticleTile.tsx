@@ -10,7 +10,7 @@ export function ArticleTile({ article, meta }: { article: ArticleListItem; meta:
   const router = useRouter();
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/article/[id]', params: { id: article.id } })}
+      onPress={() => router.navigate({ pathname: '/article/[id]', params: { id: article.id } })}
       accessibilityRole="button"
       style={({ pressed }) => [styles.tile, pressed && { opacity: 0.8 }]}
     >

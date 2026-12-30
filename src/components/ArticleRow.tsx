@@ -10,7 +10,7 @@ export function ArticleRow({ article, overline, meta }: { article: ArticleListIt
   const router = useRouter();
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/article/[id]', params: { id: article.id } })}
+      onPress={() => router.navigate({ pathname: '/article/[id]', params: { id: article.id } })}
       accessibilityRole="button"
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: color.surface }]}
     >

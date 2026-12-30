@@ -74,15 +74,15 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
       <Text accessibilityRole="header" style={[text.title3, styles.gutter]}>주제별 여행 글</Text>
       <View style={styles.grid}>
         {CATEGORIES.map(({ name, Icon }) => (
-          <Category key={name} name={name} Icon={Icon} isNew={newCategories.includes(name)} onPress={() => router.push({ pathname: '/articles', params: { category: name } })} />
+          <Category key={name} name={name} Icon={Icon} isNew={newCategories.includes(name)} onPress={() => router.navigate({ pathname: '/articles', params: { category: name } })} />
         ))}
-        <Category name="전체" Icon={LayoutGrid} onPress={() => router.push('/articles')} />
+        <Category name="전체" Icon={LayoutGrid} onPress={() => router.navigate('/articles')} />
       </View>
 
       {editors.length > 0 && (
         <View style={styles.editors}>
           <Pressable
-            onPress={() => router.push({ pathname: '/articles', params: { kind: 'editor' } })}
+            onPress={() => router.navigate({ pathname: '/articles', params: { kind: 'editor' } })}
             accessibilityRole="button"
             accessibilityLabel={`에디터 글 전체 ${editors.length}개`}
             style={({ pressed }) => [styles.editorTitle, pressed && { backgroundColor: color.surface }]}
@@ -103,7 +103,7 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
       )}
 
       <Pressable
-        onPress={() => router.push('/articles')}
+        onPress={() => router.navigate('/articles')}
         accessibilityRole="button"
         style={({ pressed }) => [styles.all, pressed && { backgroundColor: color.surface }]}
       >

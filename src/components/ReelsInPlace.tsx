@@ -22,7 +22,7 @@ export function ReelsInPlace({ placeId }: { placeId: string }) {
           return (
             <Pressable
               key={video.videoId}
-              onPress={() => router.push({ pathname: '/video/[id]', params: { id: video.videoId, from: placeId } })}
+              onPress={() => router.navigate({ pathname: '/video/[id]', params: { id: video.videoId, from: placeId } })}
               accessibilityRole="button"
               accessibilityLabel={[video.title, video.channelTitle, time].filter(Boolean).join(', ')}
               style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}

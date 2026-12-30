@@ -14,7 +14,7 @@ export function reloadCourses() {
   if (!courses.load()) showToast('불러오지 못했어요');
 }
 
-const viewCourse = (id: string) => ({ label: '코스 보기', onPress: () => router.push({ pathname: '/course/[id]', params: { id } }) });
+const viewCourse = (id: string) => ({ label: '코스 보기', onPress: () => router.navigate({ pathname: '/course/[id]', params: { id } }) });
 
 function save(change: (current: Course[]) => Course[], id: string, done: string) {
   try {

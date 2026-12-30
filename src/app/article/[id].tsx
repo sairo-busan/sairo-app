@@ -79,7 +79,7 @@ function MoreArticles({ author, articles }: { author: Author; articles: ArticleL
       <View style={styles.moreHead}>
         <Text accessibilityRole="header" style={[text.title3, { flex: 1 }]}>{`${author.name}의 다른 글`}</Text>
         <Pressable
-          onPress={() => router.push({ pathname: '/author/[id]', params: { id: author.id } })}
+          onPress={() => router.navigate({ pathname: '/author/[id]', params: { id: author.id } })}
           accessibilityRole="button"
           style={({ pressed }) => [styles.all, pressed && { backgroundColor: color.surface }]}
         >

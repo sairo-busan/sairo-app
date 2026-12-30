@@ -30,7 +30,7 @@ export default function CourseScreen() {
   const pending = rows.some((row) => row.place === undefined);
   return (
     <DetailScreen
-      right={rows.length > 0 && <TextButton label="편집" onPress={() => router.push({ pathname: '/course/[id]/edit', params: { id } })} />}
+      right={rows.length > 0 && <TextButton label="편집" onPress={() => router.navigate({ pathname: '/course/[id]/edit', params: { id } })} />}
     >
       <View style={styles.head}>
         <Text accessibilityRole="header" style={text.title1}>{course.name}</Text>

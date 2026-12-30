@@ -18,7 +18,7 @@ export function PlaceRow({ place, card, order, inVideo, onBack }: { place: Place
   return (
     <View style={[styles.row, card && styles.card]}>
       <Pressable
-        onPress={onBack ?? (() => router.push({ pathname: '/place/[id]', params: { id: place.contentId } }))}
+        onPress={onBack ?? (() => router.navigate({ pathname: '/place/[id]', params: { id: place.contentId } }))}
         accessibilityRole="button"
         accessibilityLabel={[order && `${order}번`, place.title, meta].filter(Boolean).join(', ')}
         style={({ pressed }) => [styles.link, pressed && { backgroundColor: color.surface }]}

@@ -29,7 +29,7 @@ export function CourseGrid() {
           key={course.id}
           name={course.name}
           summary={courseSummary(course)}
-          onPress={() => router.push({ pathname: '/course/[id]', params: { id: course.id } })}
+          onPress={() => router.navigate({ pathname: '/course/[id]', params: { id: course.id } })}
         >
           <Photos places={course.days.flat().flatMap((id) => places.get(id) ?? [])} />
         </Folder>

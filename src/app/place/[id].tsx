@@ -89,7 +89,7 @@ function ArticlesInPlace({ placeId }: { placeId: string }) {
         {(all ? query.data : query.data.slice(0, FIRST)).map((article) => (
           <Pressable
             key={article.id}
-            onPress={() => router.push({ pathname: '/article/[id]', params: { id: article.id } })}
+            onPress={() => router.navigate({ pathname: '/article/[id]', params: { id: article.id } })}
             accessibilityRole="button"
             style={({ pressed }) => [styles.article, pressed && { backgroundColor: color.surface }]}
           >
