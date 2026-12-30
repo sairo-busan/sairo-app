@@ -51,9 +51,9 @@ function Editor({ course }: { course: Course }) {
   return (
     <GestureHandlerRootView style={{ flex: 1, paddingTop: top, backgroundColor: color.page }}>
       <View style={styles.header}>
-        <TextButton label="취소" onPress={() => router.back()} />
+        <TextButton label="취소" onPress={() => router.back()} style={{ color: color.sub }} />
         <Text accessibilityRole="header" style={[text.bodyMedium, styles.title]}>코스 편집</Text>
-        <TextButton label="완료" onPress={finish} />
+        <TextButton label="완료" onPress={finish} style={{ fontWeight: '700' }} />
       </View>
       <ScrollView {...drag.scrollProps} contentContainerStyle={{ paddingBottom: bottom + 48 }}>
         {rows.map((row, i) => (

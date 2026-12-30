@@ -1,9 +1,9 @@
-import { Pressable } from 'react-native';
+import { Pressable, type TextStyle } from 'react-native';
 import { color, radius, text } from '@/theme';
 import { Text } from './Text';
 
 /** 헤더에 놓는 글자 버튼 */
-export function TextButton({ label, onPress }: { label: string; onPress: () => void }) {
+export function TextButton({ label, onPress, style }: { label: string; onPress: () => void; style?: TextStyle }) {
   return (
     <Pressable
       onPress={onPress}
@@ -13,7 +13,7 @@ export function TextButton({ label, onPress }: { label: string; onPress: () => v
         pressed && { backgroundColor: color.surface },
       ]}
     >
-      <Text style={text.bodyMedium}>{label}</Text>
+      <Text style={[text.bodyMedium, style]}>{label}</Text>
     </Pressable>
   );
 }
