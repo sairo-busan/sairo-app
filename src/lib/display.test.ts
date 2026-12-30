@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { currentWeather, directionsUrl, keepAll, playTime } from './display.ts';
+import { currentWeather, directionsUrl, keepAll, playTime, toPins } from './display.ts';
 
 test('한국어 단어 안에서만 줄바꿈을 막고 띄어쓰기와 영문은 그대로 둔다', () => {
   const J = '\u2060';
@@ -26,4 +26,12 @@ test('길찾기는 좌표가 있으면 위도, 경도 순으로 넘기고 없으
 
 test('영상 길이를 분:초로 쓰고, 한 시간이 넘으면 시간도 쓴다', () => {
   assert.deepEqual(['PT48S', 'PT10M5S', 'PT1H2M', 'P1D'].map(playTime), ['0:48', '10:05', '1:02:00', null]);
+});
+
+test('좌표 없는 장소는 핀이 없고, 남은 핀은 줄의 번호를 지킨다', () => {
+  const place = (contentId: string, mapX: number | null) => ({ contentId, title: '', addr1: null, firstImage: null, images: [], placeType: null, mapX, mapY: 35.1 });
+  assert.deepEqual(toPins([place('a', 129), place('b', null), null, place('c', 129.1)]), [
+    { id: 'a', latitude: 35.1, longitude: 129, order: 1 },
+    { id: 'c', latitude: 35.1, longitude: 129.1, order: 4 },
+  ]);
 });

@@ -8,6 +8,8 @@ export type Place = {
   firstImage: string | null;
   images: string[];
   placeType: string | null;
+  mapX: number | null;
+  mapY: number | null;
 };
 
 /** GET /api/curations */

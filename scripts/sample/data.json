@@ -7,7 +7,7 @@
     { "id": "sample:molundae", "title": "몰운대", "addr1": "부산광역시 사하구 다대동", "mapX": 128.9668, "mapY": 35.039, "image": null, "desc": null },
     { "id": "sample:bupyeong", "title": "부평깡통시장", "placeType": "시장", "tips": ["현금만 받는 가게가 있어요", "비 오는 날에도 걷기 편해요", "조금만 사도 괜찮아요"], "addr1": "부산광역시 중구 부평1길 48", "mapX": 129.0261, "mapY": 35.1016, "image": "/market.jpg", "desc": "낮에는 어묵 골목, 밤에는 야시장" },
     { "id": "sample:gukje", "title": "국제시장 먹자골목", "placeType": "시장", "addr1": "부산광역시 중구 국제시장2길", "mapX": 129.0283, "mapY": 35.101, "image": "/food.jpg", "desc": "좌판 앞에 서서 먹는 비빔당면 골목이에요." },
-    { "id": "sample:jokbal", "title": "부평족발골목", "placeType": "맛집", "addr1": "부산광역시 중구 광복로", "image": null, "desc": null },
+    { "id": "sample:jokbal", "title": "부평족발골목", "placeType": "맛집", "addr1": "부산광역시 중구 광복로", "mapX": 129.0253, "mapY": 35.0995, "image": null, "desc": null },
     { "id": "sample:huinyeoul", "title": "흰여울문화마을", "addr1": "부산광역시 영도구 흰여울길", "mapX": 129.0445, "mapY": 35.0785, "image": "/cafe.jpg", "desc": "바다 절벽을 따라 카페가 이어지는 골목이에요." },
     { "id": "sample:gwangalli", "title": "광안리해수욕장", "placeType": "바다", "addr1": "부산광역시 수영구 광안해변로 219", "mapX": 129.1186, "mapY": 35.1532, "image": "/night.jpg", "desc": "해가 지면 다리 불빛이 바다에 비쳐요." },
     { "id": "sample:beomeosa", "title": "범어사", "placeType": "문화·역사", "tips": [null, null, "법당 안에서는 사진을 찍지 않아요"], "addr1": "부산광역시 금정구 범어사로 250", "mapX": 129.0682, "mapY": 35.2839, "image": "/temple.jpg", "desc": "금정산 자락의 오래된 절이에요." }

@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ListPlus, Navigation, Share, type LucideIcon } from 'lucide-react-native';
 import { openCourseSheet } from '@/components/CourseSheet';
+import { KakaoMap } from '@/components/KakaoMap';
 import { DetailScreen } from '@/components/DetailScreen';
 import { ReelsInPlace } from '@/components/ReelsInPlace';
 import { SaveButton } from '@/components/SaveButton';
@@ -67,11 +68,24 @@ export default function PlaceScreen() {
       )}
       {place.addr1 && (
         <Section title="위치">
+          <SmallMap place={place} />
           <Text style={text.body}>{place.addr1}</Text>
         </Section>
       )}
       <ArticlesInPlace placeId={place.contentId} />
     </DetailScreen>
+  );
+}
+
+/** 좌표가 없거나 지도를 못 그리면 자리를 만들지 않는다 */
+function SmallMap({ place: { contentId, mapX, mapY } }: { place: PlaceDetail }) {
+  const [failed, setFailed] = useState(false);
+  const onFail = useCallback(() => setFailed(true), []);
+  if (failed || mapX == null || mapY == null) return null;
+  return (
+    <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.smallMap}>
+      <KakaoMap still pins={[{ id: contentId, latitude: mapY, longitude: mapX }]} onFail={onFail} style={{ flex: 1 }} />
+    </View>
   );
 }
 
@@ -135,6 +149,7 @@ function Action({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onP
 
 const styles = StyleSheet.create({
   head: { gap: 4, paddingHorizontal: GUTTER, paddingTop: 20 },
+  smallMap: { height: 120, overflow: 'hidden', borderRadius: radius.lg },
   tip: { flexDirection: 'row', gap: 6 },
   article: { minHeight: 48, paddingVertical: 8, borderRadius: radius.md },
   more: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },

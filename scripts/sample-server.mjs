@@ -15,7 +15,7 @@ createServer((req, res) => {
   };
   const image = (path) => path && url.origin + path;
   const byId = (id) => places.find((p) => p.id === id);
-  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [], placeType: p.placeType ?? null });
+  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [], placeType: p.placeType ?? null, mapX: p.mapX ?? null, mapY: p.mapY ?? null });
   const toItem = ({ kind, hero, blocks, placeIds, ...a }) => ({ authorId: null, ...a, coverImage: image(a.coverImage), placeCount: placeIds.length });
 
   if (/^\/[a-z]+\.jpg$/.test(url.pathname)) {
