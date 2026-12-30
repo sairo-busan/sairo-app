@@ -1,3 +1,4 @@
+import Storage from 'expo-sqlite/kv-store';
 import { openCourseSheet } from '@/components/CourseSheet';
 import { hideToast, showToast } from '@/components/Toast';
 import { withObjectParticle } from '@/lib/display';
@@ -5,9 +6,14 @@ import { persisted } from '@/lib/persisted';
 import { parseSaved, withSaved } from '@/lib/saved';
 import { useStore } from '@/lib/store';
 
-const saved = persisted('saved_places', parseSaved);
+const saved = persisted(Storage, 'saved_places', parseSaved);
 
+/** null 이면 기기에서 읽지 못한 것이다 */
 export const useSaved = () => useStore(saved.store);
+
+export function reloadSaved() {
+  if (!saved.load()) showToast('불러오지 못했어요');
+}
 
 export function setPlaceSaved(id: string, name: string, on: boolean) {
   try {

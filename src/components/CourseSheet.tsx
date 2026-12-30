@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { addToCourse, createCourse, useCourses } from '@/hooks/useCourses';
+import { addToCourse, createCourse, reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
 import { courseSummary, type Course } from '@/lib/courses';
 import { thumbnailOf } from '@/lib/display';
 import { createStore, useStore } from '@/lib/store';
 import { color, GUTTER, radius, text } from '@/theme';
+import { LoadError } from './StateView';
 import { hideToast } from './Toast';
 import { Text } from './Text';
 import { Thumb } from './Thumb';
@@ -42,9 +43,10 @@ export function CourseSheet() {
 
 function CourseList({ placeId }: { placeId: string }) {
   const courses = useCourses();
-  const { rows } = usePlaces(courses.flatMap((course) => course.days.flat()));
+  const { rows } = usePlaces(courses?.flatMap((course) => course.days.flat()) ?? []);
   const places = new Map(rows.map((row) => [row.id, row.place]));
   const coverOf = (course: Course) => course.days.flat().map((id) => places.get(id)).find((place) => place && thumbnailOf(place));
+  if (!courses) return <LoadError device onRetry={reloadCourses} />;
   return (
     <>
       <Text accessibilityRole="header" style={[text.title3, styles.title]}>어느 코스에 담을까요?</Text>

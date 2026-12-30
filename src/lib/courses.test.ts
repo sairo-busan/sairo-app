@@ -19,7 +19,7 @@ test('새 코스는 맨 앞에 하루짜리로 만들어진다', () => {
 
 test('기기에서 다시 읽고, 깨진 값은 버린다', () => {
   assert.deepEqual(parseCourses(JSON.stringify([trip, { id: 'x', days: [] }, null])), [trip]);
-  assert.deepEqual([parseCourses('{'), parseCourses(null)], [[], []]);
+  assert.deepEqual(parseCourses(null), []);
 });
 
 test('하루짜리 코스는 날수를 쓰지 않는다', () => {

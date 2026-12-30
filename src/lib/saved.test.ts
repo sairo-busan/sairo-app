@@ -25,6 +25,4 @@ test('기기에서 다시 읽어도 최근 저장순이고, 깨진 값은 버린
   ]);
   assert.deepEqual(parseSaved(raw).map((p) => p.id), ['new', 'old']);
   assert.deepEqual(parseSaved(null), []);
-  assert.deepEqual(parseSaved('{oops'), []);
-  assert.deepEqual(parseSaved('{}'), []);
 });

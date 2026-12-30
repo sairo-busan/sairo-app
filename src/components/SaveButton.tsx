@@ -5,7 +5,7 @@ import { color, radius, text } from '@/theme';
 
 /** 저장 · 해제는 색이 아니라 채움과 테두리로 가른다 */
 export function SaveButton({ id, name, labeled }: { id: string; name: string; labeled?: boolean }) {
-  const saved = useSaved().some((p) => p.id === id);
+  const saved = useSaved()?.some((p) => p.id === id) ?? false;
   return (
     <Pressable
       onPress={() => setPlaceSaved(id, name, !saved)}

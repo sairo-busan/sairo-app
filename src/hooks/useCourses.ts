@@ -1,11 +1,17 @@
+import Storage from 'expo-sqlite/kv-store';
 import { showToast } from '@/components/Toast';
 import { hasPlace, parseCourses, withNewCourse, withPlace, type Course } from '@/lib/courses';
 import { persisted } from '@/lib/persisted';
 import { useStore } from '@/lib/store';
 
-const courses = persisted('courses', parseCourses);
+const courses = persisted(Storage, 'courses', parseCourses);
 
+/** null 이면 기기에서 읽지 못한 것이다 */
 export const useCourses = () => useStore(courses.store);
+
+export function reloadCourses() {
+  if (!courses.load()) showToast('불러오지 못했어요');
+}
 
 function save(change: (current: Course[]) => Course[], done: string) {
   try {

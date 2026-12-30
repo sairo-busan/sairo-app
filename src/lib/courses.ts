@@ -13,13 +13,11 @@ const isCourse = (v: unknown): v is Course => {
   );
 };
 
+/** 목록이 아니면 던진다. 읽을 수 없는 코스는 버린다 */
 export function parseCourses(raw: string | null): Course[] {
-  try {
-    const value: unknown = JSON.parse(raw ?? '[]');
-    return Array.isArray(value) ? value.filter(isCourse) : [];
-  } catch {
-    return [];
-  }
+  const value: unknown = JSON.parse(raw ?? '[]');
+  if (!Array.isArray(value)) throw new TypeError('courses');
+  return value.filter(isCourse);
 }
 
 /** 새 코스를 맨 앞에 둔다 */

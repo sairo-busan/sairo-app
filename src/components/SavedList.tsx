@@ -1,7 +1,7 @@
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { usePlaces } from '@/hooks/usePlaces';
-import { useSaved } from '@/hooks/useSaved';
+import { reloadSaved, useSaved } from '@/hooks/useSaved';
 import { color, GUTTER, text } from '@/theme';
 import { PlaceRow } from './PlaceRow';
 import { SaveButton } from './SaveButton';
@@ -13,7 +13,8 @@ import { useToastSpace } from './Toast';
 export function SavedList() {
   const router = useRouter();
   const toastSpace = useToastSpace();
-  const { rows, failed, retry } = usePlaces(useSaved().map((p) => p.id));
+  const saved = useSaved();
+  const { rows, failed, retry } = usePlaces(saved?.map((p) => p.id) ?? []);
   const loaded = rows.filter((row) => row.place !== undefined);
   const pending = rows.length > loaded.length;
 
@@ -26,7 +27,7 @@ export function SavedList() {
         renderItem={({ item }) => (item.place ? <PlaceRow place={item.place} /> : <MissingRow id={item.id} />)}
         contentContainerStyle={[styles.list, rows.length > 0 && { paddingBottom: toastSpace }]}
         ListEmptyComponent={
-          pending ? undefined : (
+          saved === null ? <LoadError device onRetry={reloadSaved} /> : pending ? undefined : (
             <StateView
               title="아직 저장한 곳이 없어요"
               body="마음에 드는 장소의 북마크를 눌러 보세요"
