@@ -4,12 +4,12 @@ import { secureImageUrl } from '@/lib/display';
 import { color } from '@/theme';
 
 /** 사진이 없거나 못 불러오면 회색 면이 남는다 */
-export function Photo({ url, style }: { url: string | null; style: StyleProp<ImageStyle> }) {
+export function Photo({ url, style, transition = 150 }: { url: string | null; style: StyleProp<ImageStyle>; transition?: number }) {
   return (
     <Image
       source={url ? secureImageUrl(url) : null}
       contentFit="cover"
-      transition={150}
+      transition={transition}
       accessible={false}
       style={[{ backgroundColor: color.surface }, style]}
     />

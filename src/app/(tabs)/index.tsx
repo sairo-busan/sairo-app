@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight, CloudRain, LayoutGrid, Snowflake, Sun, type LucideIcon } from 'lucide-react-native';
@@ -8,13 +9,15 @@ import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useQuery } from '@/hooks/useQuery';
-import { getHomeArticles, type HomeArticles, type Weather } from '@/lib/api';
+import { getHomeArticles, type ArticleListItem, type HomeArticles, type Weather } from '@/lib/api';
 import { CATEGORIES } from '@/lib/categories';
 import { currentWeather, joinMeta } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 const CARD_WIDTH = 268;
 const CARD_GAP = 12;
+const SLIDE_WIDTH = CARD_WIDTH + CARD_GAP;
+const LAPS = 100;
 const EDITOR_ROWS = 3;
 
 export default function Home() {
@@ -58,24 +61,13 @@ function WeatherNow() {
 
 function Articles({ heroes, editors, newCategories }: HomeArticles) {
   const router = useRouter();
-  const { width } = useWindowDimensions();
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
       {heroes.length > 0 && (
         <>
           <Text accessibilityRole="header" style={[text.title3, styles.gutter]}>지금 부산은</Text>
-          <FlatList
-            horizontal
-            data={heroes}
-            keyExtractor={(article) => article.id}
-            renderItem={({ item }) => <ArticleCard article={item} width={CARD_WIDTH} />}
-            snapToInterval={CARD_WIDTH + CARD_GAP}
-            decelerationRate="fast"
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: CARD_GAP, paddingHorizontal: (width - CARD_WIDTH) / 2 }}
-            style={styles.carousel}
-          />
+          <Carousel articles={heroes} />
         </>
       )}
 
@@ -121,6 +113,44 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
   );
 }
 
+/** 가운데 카드의 양옆에 앞뒤 카드가 보이고, 마지막 다음은 첫 카드다 */
+function Carousel({ articles }: { articles: ArticleListItem[] }) {
+  const { width } = useWindowDimensions();
+  const count = articles.length;
+  // ponytail: 양쪽으로 LAPS 바퀴씩 늘어놓은 목록이라 그만큼 넘기면 끝이 있다. 모자라면 LAPS 를 늘린다
+  const loops = count > 1;
+  const cards = loops ? Array.from({ length: count * LAPS * 2 }, (_, i) => articles[i % count]) : articles;
+  const [lap, setLap] = useState(loops ? LAPS : 0);
+  return (
+    <FlatList
+      horizontal
+      data={cards}
+      extraData={lap}
+      keyExtractor={(_, i) => String(i)}
+      renderItem={({ item, index }) => {
+        // 화면낭독기는 지금 보는 바퀴의 카드만 한 번씩 읽는다
+        const repeated = Math.floor(index / count) !== lap;
+        return (
+          <View accessibilityElementsHidden={repeated} importantForAccessibility={repeated ? 'no-hide-descendants' : 'auto'} style={styles.slide}>
+            <ArticleCard article={item} width={CARD_WIDTH} />
+          </View>
+        );
+      }}
+      getItemLayout={(_, index) => ({ index, length: SLIDE_WIDTH, offset: SLIDE_WIDTH * index })}
+      initialScrollIndex={loops ? count * LAPS : 0}
+      initialNumToRender={3}
+      onScroll={(e) => setLap(Math.floor(Math.round(e.nativeEvent.contentOffset.x / SLIDE_WIDTH) / count))}
+      scrollEventThrottle={32}
+      snapToInterval={SLIDE_WIDTH}
+      disableIntervalMomentum
+      decelerationRate="fast"
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ paddingHorizontal: (width - SLIDE_WIDTH) / 2 }}
+      style={styles.carousel}
+    />
+  );
+}
+
 function Category({ name, Icon, isNew, onPress }: { name: string; Icon: LucideIcon; isNew?: boolean; onPress: () => void }) {
   return (
     <Pressable
@@ -149,6 +179,7 @@ const styles = StyleSheet.create({
   gutter: { paddingHorizontal: GUTTER },
   content: { paddingTop: 12, paddingBottom: 48 },
   carousel: { flexGrow: 0, marginTop: 12, marginBottom: 32 },
+  slide: { flexDirection: 'row', width: SLIDE_WIDTH, paddingHorizontal: CARD_GAP / 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16, paddingHorizontal: GUTTER - 4, paddingTop: 16 },
   category: { width: '20%', alignItems: 'center', gap: 6 },
   icon: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg, backgroundColor: color.surface },

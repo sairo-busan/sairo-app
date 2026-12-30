@@ -19,7 +19,7 @@ export function ArticleCard({ article, width }: { article: ArticleListItem; widt
       accessibilityRole="button"
       style={({ pressed }) => [styles.card, { width }, article.coverImage && styles.withPhoto, pressed && { opacity: 0.8 }]}
     >
-      {article.coverImage && <Photo url={article.coverImage} style={StyleSheet.absoluteFill} />}
+      {article.coverImage && <Photo url={article.coverImage} transition={width ? 0 : undefined} style={StyleSheet.absoluteFill} />}
       {article.placeCount > 0 && (
         <View style={styles.badge}>
           <Text style={[text.caption, { color: color.ink, fontWeight: '500' }]}>{`장소 ${article.placeCount}곳`}</Text>
