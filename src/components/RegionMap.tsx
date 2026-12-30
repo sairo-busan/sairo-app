@@ -46,6 +46,15 @@ export function RegionMap({ ref, start = BUSAN, places, selected, me, covered, o
     },
   }));
 
+  /** 준비됐다는 신호는 카메라가 시작 위치로 가기 전에도 온다. 그때 범위를 읽으면 SDK 의 기본 위치가 나온다 */
+  async function untilAtStart() {
+    for (let i = 0; i < 40; i++) {
+      const at = await map.current?.getCamera().catch(() => null);
+      if (at && Math.abs(at.latitude - start.latitude) < 0.1 && Math.abs(at.longitude - start.longitude) < 0.1) return;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+
   if (!started) return null;
   return (
     <KakaoMapView
@@ -75,7 +84,7 @@ export function RegionMap({ ref, start = BUSAN, places, selected, me, covered, o
       }}
       onMapReady={() => {
         setReady(true);
-        onReady();
+        void untilAtStart().then(onReady);
       }}
       onError={() => !ready && onFail()}
       onCameraIdle={({ reason }) => reason === 'gesture' && onMove()}
