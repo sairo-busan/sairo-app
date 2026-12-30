@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArticleCard } from '@/components/ArticleCard';
 import { ArticleRow } from '@/components/ArticleRow';
 import { HomeTabs } from '@/components/HomeTabs';
+import { LinkTab } from '@/components/LinkTab';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
@@ -49,7 +50,7 @@ export default function Home() {
   );
 }
 
-const BODIES: Record<HomeTab, () => ReactNode> = { '사이로 Pick': Pick, 트렌드: TrendTab, '내 장소': Soon, 사이로톡: Soon };
+const BODIES: Record<HomeTab, () => ReactNode> = { '사이로 Pick': Pick, 트렌드: TrendTab, '내 장소': LinkTab, 사이로톡: Soon };
 
 function Soon() {
   return (

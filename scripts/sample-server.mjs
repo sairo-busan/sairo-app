@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
 const dir = new URL('./sample/', import.meta.url);
-const { places, authors, articles, videos, sections, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
+const { places, authors, articles, videos, sections, linkCandidates, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
 const port = Number(process.env.PORT ?? 4010);
 
 createServer((req, res) => {
@@ -27,6 +27,16 @@ createServer((req, res) => {
   }
   if (url.pathname === '/api/weather') {
     return send(200, { items: Object.entries(weather).map(([category, obsrValue]) => ({ category, obsrValue })) });
+  }
+  // 링크를 받지 않고 늘 같은 결과를 준다
+  if (url.pathname === '/api/link-resolve') {
+    return send(200, {
+      provider: 'youtube', url: '', title: null,
+      candidates: linkCandidates.map(({ name, placeId }) => {
+        const p = byId(placeId);
+        return { name, place: p ? { placeId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image) ?? null } : null };
+      }),
+    });
   }
   if (url.pathname === '/api/curations') {
     const kind = query.get('kind') ?? 'editor';

@@ -28,6 +28,7 @@
     "hot": ["M7lc1UVf-VE", "jNQXAC9IVRw", "aqz-KE-bpKQ"],
     "busan-food": ["YE7VzlLtp-4", "LXb3EKWsInQ", "M7lc1UVf-VE"]
   },
+  "linkCandidates": [{ "name": "부평깡통시장", "placeId": "sample:bupyeong" }, { "name": "골목 분식집" }],
   "articles": [
     {
       "id": "sample-dadaepo-evening", "kind": "editor", "hero": true,
