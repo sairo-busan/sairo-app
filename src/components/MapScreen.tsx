@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -21,7 +21,8 @@ import { useQuery } from '@/hooks/useQuery';
 import { getRegion, type Place, type PlaceDetail, type RegionVideo } from '@/lib/api';
 import { ALL } from '@/lib/categories';
 import { toPins } from '@/lib/display';
-import { color, GUTTER, radius, text } from '@/theme';
+import { menuHidden } from '@/lib/tabBar';
+import { color, GUTTER, radius, TABBAR_HEIGHT, text } from '@/theme';
 
 /** 지도의 범위를 알 수 없을 때 찾을 범위. 부산 전체다 */
 const BUSAN_BOX = '128.74,34.98,129.32,35.40';
@@ -54,8 +55,13 @@ export function MapScreen({ start }: { start?: Place }) {
   const over = top + headHeight;
   const searching = word.trim() !== '';
   const inRegion = query.status === 'ok' ? query.data.places : [];
-  const half = Math.round(height * 0.45);
+  /** 지도 탭의 화면은 하단 메뉴 뒤까지 이어진다 */
+  const menu = start ? 0 : TABBAR_HEIGHT + bottom;
+  const half = Math.round((height - menu) * 0.45) + menu;
   const covered = full && selected !== null;
+  useEffect(() => {
+    if (menu > 0) menuHidden.set(covered);
+  }, [covered, menu]);
   const onFail = useCallback(() => {
     setFailed(true);
     setRegion(BUSAN_BOX);
@@ -160,7 +166,7 @@ export function MapScreen({ start }: { start?: Place }) {
         </Pressable>
       )}
       {searching && (
-        <View style={[StyleSheet.absoluteFill, { paddingTop: over, backgroundColor: color.page }]}>
+        <View style={[StyleSheet.absoluteFill, { paddingTop: over, paddingBottom: menu, backgroundColor: color.page }]}>
           <SearchResults word={word.trim()} onPick={pick} />
         </View>
       )}
@@ -198,6 +204,7 @@ export function MapScreen({ start }: { start?: Place }) {
           half={half}
           max={selected ? height : height - over}
           cover={selected ? top : undefined}
+          menu={menu}
           full={full}
           onFull={setFull}
           head={
@@ -230,7 +237,7 @@ export function MapScreen({ start }: { start?: Place }) {
             </>
           )}
           {full && (
-            <View pointerEvents="box-none" style={[styles.toMap, start && { bottom: bottom + 16 }]}>
+            <View pointerEvents="box-none" style={[styles.toMap, { bottom: (selected ? bottom : menu || bottom) + 16 }]}>
               <MapButton onPress={() => setFull(false)} />
             </View>
           )}
@@ -286,5 +293,5 @@ const styles = StyleSheet.create({
   title: { paddingHorizontal: GUTTER, paddingBottom: 12 },
   close: { position: 'absolute', top: 20, right: 8, zIndex: 1, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   row: { gap: 12, paddingHorizontal: GUTTER, paddingBottom: 16 },
-  toMap: { position: 'absolute', left: 0, right: 0, bottom: 16, alignItems: 'center' },
+  toMap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
 });

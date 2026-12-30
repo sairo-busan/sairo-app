@@ -2,15 +2,19 @@ import { createContext, use, useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronDown } from 'lucide-react-native';
 import { GestureDetector, useNativeGesture, usePanGesture, type PanGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { menuAway } from '@/lib/tabBar';
 import { color, radius } from '@/theme';
 
 /** scrolled 는 시트 안의 내용을 내린 거리 */
-const SheetContext = createContext<{ pan: PanGesture; scrolled: SharedValue<number>; full: boolean } | null>(null);
+const SheetContext = createContext<{ pan: PanGesture; scrolled: SharedValue<number>; full: boolean; under: number } | null>(null);
 
-/** 지도 위에 반쯤 걸친 시트. 어디를 끌어도 시트가 먼저 끝까지 올라가고, 내용이 맨 위일 때 끌어 내리면 내려온다. 스크롤할 내용은 SheetScroll 에 넣는다. cover 는 화면 전체를 덮는 창의 위쪽 안전 영역이다 */
-export function MapSheet({ half, max, cover, full, onFull, head, children }: { half: number; max: number; cover?: number; full: boolean; onFull: (full: boolean) => void; head: ReactNode; children: ReactNode }) {
+/**
+ * 지도 위에 반쯤 걸친 시트. 어디를 끌어도 시트가 먼저 끝까지 올라가고, 내용이 맨 위일 때 끌어 내리면 내려온다. 스크롤할 내용은 SheetScroll 에 넣는다. cover 는 화면 전체를 덮는 창의 위쪽 안전 영역이다.
+ * menu 는 창 아래쪽에 겹친 하단 메뉴의 높이다. 화면 전체를 덮는 창은 올라가는 만큼 메뉴를 밀어내고, 아니면 내용이 메뉴 위에서 끝난다
+ */
+export function MapSheet({ half, max, cover, menu, full, onFull, head, children }: { half: number; max: number; cover?: number; menu: number; full: boolean; onFull: (full: boolean) => void; head: ReactNode; children: ReactNode }) {
   const drag = useSharedValue(0);
   const scrolled = useSharedValue(0);
   const usedByScroll = useSharedValue(0);
@@ -22,6 +26,14 @@ export function MapSheet({ half, max, cover, full, onFull, head, children }: { h
     const corner = Math.min(radius.xl2, max - height);
     return { height, paddingTop: Math.max(0, height - max + cover + 10), borderTopLeftRadius: corner, borderTopRightRadius: corner };
   });
+  useAnimatedReaction(
+    () => (cover === undefined ? -1 : (Math.min(max, Math.max(half, rest.get() - drag.get())) - half) / (max - half)),
+    (away, before) => {
+      if (menu === 0) return;
+      if (away >= 0) menuAway.set(away);
+      else if (away !== before) menuAway.set(withTiming(0));
+    },
+  );
   const pan = usePanGesture({
     activeOffsetY: [-8, 8],
     failOffsetX: [-12, 12],
@@ -52,7 +64,7 @@ export function MapSheet({ half, max, cover, full, onFull, head, children }: { h
           {full && cover !== undefined ? <ChevronDown size={24} strokeWidth={1.7} color={color.ink} style={styles.down} /> : <View style={styles.handle} />}
         </Pressable>
         {head}
-        <SheetContext value={{ pan, scrolled, full }}>{children}</SheetContext>
+        <SheetContext value={{ pan, scrolled, full, under: cover === undefined ? menu : 0 }}>{children}</SheetContext>
       </Animated.View>
     </GestureDetector>
   );
@@ -70,7 +82,7 @@ export function MapInSheet({ bottom, children }: { bottom: number; children: Rea
 
 /** 시트가 끝까지 올라갔을 때만 스크롤된다. 시트가 내려가면 맨 위로 돌아간다 */
 export function SheetScroll({ children, contentContainerStyle }: { children: ReactNode; contentContainerStyle?: StyleProp<ViewStyle> }) {
-  const { pan, scrolled, full } = use(SheetContext)!;
+  const { pan, scrolled, full, under } = use(SheetContext)!;
   const ref = useAnimatedRef<Animated.ScrollView>();
   const native = useNativeGesture({ simultaneousWith: pan });
   const onScroll = useAnimatedScrollHandler((e) => scrolled.set(e.contentOffset.y));
@@ -81,7 +93,7 @@ export function SheetScroll({ children, contentContainerStyle }: { children: Rea
   }, [full, ref, scrolled]);
   return (
     <GestureDetector gesture={native}>
-      <Animated.ScrollView ref={ref} scrollEnabled={full} onScroll={onScroll} bounces={false} overScrollMode="never" contentContainerStyle={contentContainerStyle}>
+      <Animated.ScrollView ref={ref} scrollEnabled={full} onScroll={onScroll} bounces={false} overScrollMode="never" style={{ marginBottom: under }} contentContainerStyle={contentContainerStyle}>
         {children}
       </Animated.ScrollView>
     </GestureDetector>
