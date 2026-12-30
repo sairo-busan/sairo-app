@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ListPlus, Navigation, Share, type LucideIcon } from 'lucide-react-native';
 import { openCourseSheet } from './CourseSheet';
@@ -120,7 +120,13 @@ function Section({ title, onTop, children }: { title: string; onTop?: (y: number
 }
 
 function openDirections(place: PlaceDetail) {
-  Linking.openURL(directionsUrl(place)).catch(() => showToast('지도를 열지 못했어요'));
+  const open = () => Linking.openURL(directionsUrl(place)).catch(() => showToast('카카오맵을 열지 못했어요'));
+  Alert.alert(
+    '카카오맵으로 이동할까요?',
+    [place.nameKo, '길찾기를 앱 밖에서 열어요.'].filter(Boolean).join(' '),
+    [{ text: '취소', style: 'cancel' }, { text: '이동', onPress: open }],
+    { cancelable: true },
+  );
 }
 
 function Action({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onPress: () => void }) {
