@@ -36,6 +36,10 @@
           }
         }
       ],
+      [
+        "expo-build-properties",
+        { "android": { "extraMavenRepos": ["https://devrepo.kakao.com/nexus/repository/kakaomap-releases/"] } }
+      ],
       "expo-image",
       "expo-sqlite"
     ],
