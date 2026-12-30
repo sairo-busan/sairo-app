@@ -109,6 +109,7 @@ export function SheetScroll({ children, contentContainerStyle }: { children: Rea
     ref.current?.scrollTo({ y: 0, animated: false });
     scrolled.set(0);
   }, [full, ref, scrolled]);
+  useEffect(() => () => scrolled.set(0), [scrolled]);
   return (
     <GestureDetector gesture={native}>
       <Animated.ScrollView ref={ref} scrollEnabled={full} onScroll={onScroll} bounces={false} overScrollMode="never" style={{ marginBottom: under }} contentContainerStyle={contentContainerStyle}>
