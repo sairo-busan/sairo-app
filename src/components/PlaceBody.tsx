@@ -1,8 +1,8 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { useRouter } from 'expo-router';
 import { Copy, ListPlus, Navigation, Share, type LucideIcon } from 'lucide-react-native';
+import { ArticleRow } from './ArticleRow';
 import { openCourseSheet } from './CourseSheet';
 import { KakaoMap } from './KakaoMap';
 import { MapInSheet } from './MapSheet';
@@ -13,7 +13,7 @@ import { Text } from './Text';
 import { showToast } from './Toast';
 import { useQuery } from '@/hooks/useQuery';
 import type { ArticleListItem, PlaceDetail } from '@/lib/api';
-import { directionsUrl, placeMeta, webUrl } from '@/lib/display';
+import { directionsUrl, joinMeta, placeMeta, webUrl } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 /** 장소 상세의 사진 아래 본문. 장소 화면과 지도 탭의 시트가 함께 쓴다 */
@@ -105,23 +105,19 @@ const FIRST = 3;
 
 /** 조회에 실패하면 묶음을 통째로 뺀다 */
 function ArticlesInPlace({ placeId }: { placeId: string }) {
-  const router = useRouter();
   const query = useQuery<ArticleListItem[]>(`/api/place/${placeId}/articles`);
   const [all, setAll] = useState(false);
   if (query.status !== 'ok' || query.data.length === 0) return null;
   return (
     <Section title="이 장소가 나온 글">
-      <View>
+      <View style={{ gap: 12 }}>
         {(all ? query.data : query.data.slice(0, FIRST)).map((article) => (
-          <Pressable
+          <ArticleRow
             key={article.id}
-            onPress={() => router.navigate({ pathname: '/article/[id]', params: { id: article.id } })}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.article, pressed && { backgroundColor: color.surface }]}
-          >
-            <Text style={text.bodyMedium}>{article.title}</Text>
-            <Text style={text.labelSm}>{`장소 ${article.placeCount}곳`}</Text>
-          </Pressable>
+            article={article}
+            overline={article.category}
+            meta={joinMeta(article.author, article.placeCount > 0 && `장소 ${article.placeCount}곳`)}
+          />
         ))}
         {!all && query.data.length > FIRST && (
           <Pressable onPress={() => setAll(true)} accessibilityRole="button" style={({ pressed }) => [styles.more, pressed && { backgroundColor: color.surface }]}>
@@ -172,7 +168,6 @@ const styles = StyleSheet.create({
   addressText: { flexShrink: 1, paddingVertical: 12 },
   copy: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   tip: { flexDirection: 'row', gap: 6 },
-  article: { minHeight: 48, paddingVertical: 8, borderRadius: radius.md },
   more: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   section: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 24 },
   actions: { flexDirection: 'row', paddingHorizontal: 8, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
