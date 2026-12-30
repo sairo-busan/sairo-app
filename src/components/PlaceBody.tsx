@@ -1,6 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
 import { Copy, ListPlus, Navigation, Share, type LucideIcon } from 'lucide-react-native';
 import { ArticleRow } from './ArticleRow';
 import { openCourseSheet } from './CourseSheet';
@@ -13,6 +12,7 @@ import { Text } from './Text';
 import { showToast } from './Toast';
 import { useQuery } from '@/hooks/useQuery';
 import type { ArticleListItem, PlaceDetail } from '@/lib/api';
+import { copyText } from '@/lib/copy';
 import { directionsUrl, joinMeta, placeMeta, webUrl } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
@@ -80,17 +80,11 @@ function SmallMap({ place: { contentId, mapX, mapY }, sectionTop }: { place: Pla
 }
 
 function Address({ value }: { value: string }) {
-  const copy = () => {
-    Clipboard.setStringAsync(value).then(
-      () => showToast('주소를 복사했어요'),
-      () => showToast('주소를 복사하지 못했어요'),
-    );
-  };
   return (
     <View style={styles.address}>
       <Text style={[text.body, styles.addressText]}>{value}</Text>
       <Pressable
-        onPress={copy}
+        onPress={() => copyText(value, '주소를')}
         accessibilityRole="button"
         accessibilityLabel="주소 복사"
         style={({ pressed }) => [styles.copy, pressed && { backgroundColor: color.surface }]}
