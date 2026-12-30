@@ -42,7 +42,14 @@ export function setCourseDays(id: string, days: string[][]): boolean {
   }
 }
 
-export function createCourse(name: string, placeId?: string) {
+/** 저장했으면 true */
+export function createCourse(name: string, placeId?: string): boolean {
   const id = Date.now().toString(36);
-  save((current) => withNewCourse(current, id, name, placeId), id, placeId ? `${name.trim()}에 담았어요` : '새 코스를 만들었어요');
+  try {
+    courses.update((current) => withNewCourse(current, id, name, placeId));
+  } catch {
+    return false;
+  }
+  showToast(placeId ? `${name.trim()}에 담았어요` : '새 코스를 만들었어요', viewCourse(id));
+  return true;
 }

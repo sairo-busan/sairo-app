@@ -1,7 +1,9 @@
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
-import { Bookmark, House, Navigation, User } from 'lucide-react-native';
+import { Bookmark, House, Navigation, Plus, User } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, TABBAR_HEIGHT } from '@/theme';
+import { openCourseSheet } from '@/components/CourseSheet';
+import { color, radius, TABBAR_HEIGHT } from '@/theme';
 
 export default function TabsLayout() {
   const { bottom } = useSafeAreaInsets();
@@ -12,7 +14,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: color.ink,
         tabBarInactiveTintColor: color.sub,
         tabBarStyle: { height: TABBAR_HEIGHT + bottom, paddingTop: 4, borderTopColor: color.hair, backgroundColor: color.page, elevation: 0 },
-        tabBarLabelStyle: { fontFamily: 'Pretendard', fontSize: 12, fontWeight: '500' },
+        tabBarLabelStyle: { fontFamily: 'Pretendard', fontSize: 12, fontWeight: '500', marginHorizontal: -5 },
       }}
     >
       <Tabs.Screen
@@ -26,6 +28,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ color: tint, focused }) => <Navigation size={24} strokeWidth={1.7} color={tint as string} fill={focused ? color.ink : 'none'} />,
         }}
       />
+      <Tabs.Screen name="new" options={{ tabBarButton: NewCourseButton }} />
       <Tabs.Screen
         name="saved"
         options={{
@@ -45,3 +48,20 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+function NewCourseButton() {
+  return (
+    <Pressable onPress={() => openCourseSheet()} accessibilityRole="button" accessibilityLabel="새 코스 만들기" style={styles.button}>
+      {({ pressed }) => (
+        <View style={[styles.circle, pressed && { backgroundColor: color.press }]}>
+          <Plus size={20} strokeWidth={1.7} color={color.page} />
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  circle: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: color.ink },
+});
