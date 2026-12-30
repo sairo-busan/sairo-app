@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCanGoBack, useLocalSearchParams, useRouter } from 'expo-router';
 import { DetailScreen } from '@/components/DetailScreen';
 import { PlaceRow } from '@/components/PlaceRow';
 import { Player } from '@/components/Player';
@@ -14,6 +14,7 @@ import { color, GUTTER, text } from '@/theme';
 export default function VideoScreen() {
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const router = useRouter();
+  const canGoBack = useCanGoBack();
   const query = useQuery<VideoDetail>(`/api/videos/${id}`);
 
   if (query.status !== 'ok') {
@@ -42,7 +43,7 @@ export default function VideoScreen() {
               key={place.contentId}
               place={place}
               inVideo
-              onBack={place.contentId === from && router.canGoBack() ? () => router.back() : undefined}
+              onBack={place.contentId === from && canGoBack ? () => router.back() : undefined}
             />
           ))}
         </View>
