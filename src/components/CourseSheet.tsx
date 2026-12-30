@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 import { addToCourse, createCourse, reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
@@ -18,6 +18,8 @@ const store = createStore<{ placeId?: string; creating: boolean } | null>(null);
 /** 담을 장소가 없으면 새 코스 이름부터 묻는다 */
 export function openCourseSheet(placeId?: string) {
   hideToast();
+  // 뒤 화면의 입력칸이 초점을 쥐고 있으면 시트에 글자가 들어가지 않는다
+  Keyboard.dismiss();
   store.set({ placeId, creating: !placeId });
 }
 
