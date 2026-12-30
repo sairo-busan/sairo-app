@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { useCanGoBack, useLocalSearchParams, useRouter } from 'expo-router';
 import { DetailScreen } from '@/components/DetailScreen';
+import { LikeButton } from '@/components/LikeButton';
 import { PlaceRow } from '@/components/PlaceRow';
 import { Player } from '@/components/Player';
 import { Skeleton } from '@/components/Skeleton';
@@ -32,8 +33,11 @@ export default function VideoScreen() {
     <DetailScreen>
       <Player video={video} />
       <View style={styles.info}>
-        <Text accessibilityRole="header" style={text.title3}>{video.title}</Text>
-        <Text style={text.labelSm}>{`${video.channelTitle} · YouTube`}</Text>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text accessibilityRole="header" style={text.title3}>{video.title}</Text>
+          <Text style={text.labelSm}>{`${video.channelTitle} · YouTube`}</Text>
+        </View>
+        <LikeButton id={video.videoId} />
       </View>
       {video.places.length > 0 && (
         <View style={styles.places}>
@@ -53,7 +57,7 @@ export default function VideoScreen() {
 }
 
 const styles = StyleSheet.create({
-  info: { gap: 4, paddingHorizontal: GUTTER, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
+  info: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingLeft: GUTTER, paddingRight: GUTTER - 7, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
   places: { gap: 6, paddingHorizontal: GUTTER - 4, paddingTop: 16 },
   count: { paddingHorizontal: 4, fontWeight: '700' },
 });
