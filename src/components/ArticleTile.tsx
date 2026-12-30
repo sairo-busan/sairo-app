@@ -22,6 +22,6 @@ export function ArticleTile({ article, meta }: { article: ArticleListItem; meta:
 }
 
 const styles = StyleSheet.create({
-  tile: { width: 160, gap: 4 },
+  tile: { width: 144, gap: 4 },
   photo: { height: 110, marginBottom: 4, borderRadius: radius.lg },
 });
