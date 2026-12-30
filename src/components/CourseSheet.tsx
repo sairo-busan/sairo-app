@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { Plus } from 'lucide-react-native';
+import { Plus, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addToCourse, createCourse, reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
@@ -29,7 +29,7 @@ export function CourseSheet() {
   if (!sheet) return null;
   const { placeId, creating } = sheet;
   return (
-    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={close}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={creating ? () => store.set({ placeId, creating: false }) : close}>
       <KeyboardAvoidingView behavior="padding" style={[styles.screen, { paddingTop: top + 16 }]}>
         <Pressable accessibilityLabel="닫기" accessibilityRole="button" onPress={close} style={[StyleSheet.absoluteFill, styles.dim]} />
         <View style={[styles.sheet, { paddingBottom: bottom + 16 }]}>
@@ -46,11 +46,11 @@ function CourseList({ placeId }: { placeId: string }) {
   const { rows } = usePlaces(courses?.flatMap((course) => course.days.flat()) ?? []);
   const places = new Map(rows.map((row) => [row.id, row.place]));
   const coverOf = (course: Course) => course.days.flat().map((id) => places.get(id)).find((place) => place && thumbnailOf(place));
-  if (!courses) return <LoadError device onRetry={reloadCourses} />;
   return (
     <>
-      <Text accessibilityRole="header" style={[text.title3, styles.title]}>어느 코스에 담을까요?</Text>
-      <ScrollView style={{ flexGrow: 0 }}>
+      <Title>어느 코스에 담을까요?</Title>
+      {!courses && <LoadError device onRetry={reloadCourses} />}
+      {courses && <ScrollView style={{ flexGrow: 0 }}>
         {courses.map((course) => (
           <Pressable
             key={course.id}
@@ -78,8 +78,24 @@ function CourseList({ placeId }: { placeId: string }) {
           </View>
           <Text style={[text.bodyMedium, { flex: 1 }]}>새 코스 만들기</Text>
         </Pressable>
-      </ScrollView>
+      </ScrollView>}
     </>
+  );
+}
+
+function Title({ children }: { children: string }) {
+  return (
+    <View style={styles.head}>
+      <Text accessibilityRole="header" style={[text.title3, { flex: 1 }]}>{children}</Text>
+      <Pressable
+        onPress={close}
+        accessibilityRole="button"
+        accessibilityLabel="닫기"
+        style={({ pressed }) => [styles.close, pressed && { backgroundColor: color.surface }]}
+      >
+        <X size={20} strokeWidth={1.7} color={color.ink} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -93,7 +109,7 @@ function NewCourse({ placeId }: { placeId: string }) {
   };
   return (
     <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled">
-      <Text accessibilityRole="header" style={[text.title3, styles.title]}>새 코스 만들기</Text>
+      <Title>새 코스 만들기</Title>
       <View style={styles.form}>
         <TextInput
           autoFocus
@@ -131,7 +147,8 @@ const styles = StyleSheet.create({
   dim: { backgroundColor: 'rgba(0,0,0,0.45)' },
   sheet: { flexShrink: 1, borderTopLeftRadius: radius.xl2, borderTopRightRadius: radius.xl2, backgroundColor: color.page },
   handle: { alignSelf: 'center', width: 36, height: 4, marginVertical: 10, borderRadius: radius.full, backgroundColor: color.line },
-  title: { paddingHorizontal: GUTTER, paddingTop: 6, paddingBottom: 10 },
+  head: { flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: GUTTER - 14 },
+  close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10 },
   thumb: { width: 48, height: 48, borderRadius: radius.md },
   plus: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.surface },
