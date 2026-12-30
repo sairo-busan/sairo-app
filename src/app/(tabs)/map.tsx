@@ -2,10 +2,11 @@ import { useCallback, useRef, useState } from 'react';
 import { BackHandler, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useFocusEffect } from 'expo-router';
-import { Map, Navigation, RotateCcw, X } from 'lucide-react-native';
+import { Navigation, RotateCcw, X } from 'lucide-react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryChips } from '@/components/CategoryChips';
+import { MapButton } from '@/components/MapButton';
 import { MapSheet } from '@/components/MapSheet';
 import { PlaceBody } from '@/components/PlaceBody';
 import { RegionMap, type RegionMapRef } from '@/components/RegionMap';
@@ -174,10 +175,7 @@ export default function MapTab() {
           )}
           {full && (
             <View pointerEvents="box-none" style={styles.toMap}>
-              <Pressable onPress={() => setFull(false)} accessibilityRole="button" style={({ pressed }) => [styles.toMapButton, pressed && { backgroundColor: color.press }]}>
-                <Map size={18} strokeWidth={1.7} color={color.page} />
-                <Text style={[text.label, { color: color.page, fontWeight: '700' }]}>지도 보기</Text>
-              </Pressable>
+              <MapButton onPress={() => setFull(false)} />
             </View>
           )}
         </MapSheet>
@@ -234,5 +232,4 @@ const styles = StyleSheet.create({
   row: { gap: GAP, paddingHorizontal: GUTTER, paddingBottom: 16 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 22, paddingHorizontal: GUTTER, paddingBottom: 88 },
   toMap: { position: 'absolute', left: 0, right: 0, bottom: 16, alignItems: 'center' },
-  toMapButton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 18, borderRadius: radius.full, backgroundColor: color.ink },
 });

@@ -13,8 +13,8 @@ import { Text } from './Text';
 /** place 가 null 이면 서버에 없는 장소다 */
 export type MapGroup = { chip?: string; heading: string; rows: { id: string; place: Place | null }[] };
 
-/** 위에는 번호 핀, 아래에는 같은 번호의 장소 줄. groups 가 둘 이상이면 칩으로 하나씩 고른다 */
-export function PlacesMap({ title, groups, route }: { title: string; groups: MapGroup[]; route?: boolean }) {
+/** 위에는 번호 핀, 아래에는 같은 번호의 장소 줄. plain 이면 번호를 뺀다. groups 가 둘 이상이면 칩으로 하나씩 고른다 */
+export function PlacesMap({ title, groups, route, plain }: { title: string; groups: MapGroup[]; route?: boolean; plain?: boolean }) {
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
@@ -22,6 +22,7 @@ export function PlacesMap({ title, groups, route }: { title: string; groups: Map
   const onFail = useCallback(() => setFailed(true), []);
   const [overHeight, setOverHeight] = useState(0);
   const group = groups[index];
+  const pins = toPins(group.rows.map((row) => row.place));
   return (
     <View style={{ flex: 1, backgroundColor: color.page }}>
       <View style={{ flex: 1 }}>
@@ -30,7 +31,7 @@ export function PlacesMap({ title, groups, route }: { title: string; groups: Map
             <Text style={[text.body, { color: color.sub }]}>지도를 불러오지 못했어요</Text>
           </View>
         ) : (
-          <KakaoMap pins={toPins(group.rows.map((row) => row.place))} route={route} covered={{ top: top + 8 + overHeight, bottom: radius.xl2 }} onFail={onFail} style={{ flex: 1 }} />
+          <KakaoMap pins={plain ? pins.map((pin) => ({ ...pin, order: undefined })) : pins} route={route} covered={{ top: top + 8 + overHeight, bottom: radius.xl2 }} onFail={onFail} style={{ flex: 1 }} />
         )}
         <View pointerEvents="box-none" onLayout={(e) => setOverHeight(e.nativeEvent.layout.height)} style={[styles.over, { top: top + 8 }]}>
           <View style={styles.head}>
@@ -67,9 +68,10 @@ export function PlacesMap({ title, groups, route }: { title: string; groups: Map
       <View style={styles.sheet}>
         <ScrollView key={index} contentContainerStyle={{ gap: 6, padding: GUTTER - 4, paddingBottom: bottom + 16 }}>
           <Text accessibilityRole="header" style={[text.bodyMedium, styles.heading]}>{group.heading}</Text>
-          {group.rows.map(({ id, place }, i) =>
-            place ? <PlaceRow key={id} place={place} order={i + 1} /> : <MissingRow key={id} id={id} order={i + 1} />,
-          )}
+          {group.rows.map(({ id, place }, i) => {
+            const order = plain ? undefined : i + 1;
+            return place ? <PlaceRow key={id} place={place} order={order} /> : <MissingRow key={id} id={id} order={order} />;
+          })}
         </ScrollView>
       </View>
     </View>
