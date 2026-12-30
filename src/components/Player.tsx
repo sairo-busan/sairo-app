@@ -31,7 +31,6 @@ export function Player({ video }: { video: Video }) {
       <View style={styles.failed}>
         <StateView
           title="앱에서 재생할 수 없는 영상이에요"
-          body="YouTube에서 볼 수 있어요"
           action={{
             label: 'YouTube에서 보기',
             onPress: () => void Linking.openURL(`https://www.youtube.com/watch?v=${video.videoId}`).catch(() => showToast('YouTube를 열지 못했어요')),

@@ -4,7 +4,7 @@ import { Ellipsis, Link, type LucideIcon } from 'lucide-react-native';
 import { createStore, useStore } from '@/lib/store';
 import { color, GUTTER, radius, text } from '@/theme';
 import { Photo } from './Photo';
-import { Sheet } from './Sheet';
+import { Sheet, SheetTitle } from './Sheet';
 import { Text } from './Text';
 import { hideToast, showToast } from './Toast';
 
@@ -37,7 +37,7 @@ export function ShareSheet() {
   };
   return (
     <Sheet onClose={close}>
-      <Text accessibilityRole="header" style={[text.title3, styles.title]}>공유하기</Text>
+      <SheetTitle onClose={close}>공유하기</SheetTitle>
       <View style={styles.target}>
         {image && <Photo url={image} style={styles.photo} />}
         <View style={{ flex: 1 }}>
@@ -65,7 +65,6 @@ function Way({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onPres
 }
 
 const styles = StyleSheet.create({
-  title: { paddingHorizontal: GUTTER, paddingTop: 6, paddingBottom: 12 },
   target: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: GUTTER, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
   photo: { width: 48, height: 48, borderRadius: radius.md },
   ways: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: 10, paddingTop: 16 },

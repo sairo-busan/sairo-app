@@ -140,6 +140,6 @@ const styles = StyleSheet.create({
   more: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   section: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 24 },
   actions: { flexDirection: 'row', paddingHorizontal: 8, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
-  action: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: radius.md },
+  action: { flex: 1, alignSelf: 'flex-start', minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: radius.md },
   actionLabel: { textAlign: 'center', color: color.ink },
 });

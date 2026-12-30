@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { Plus, X } from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 import { addToCourse, createCourse, reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
 import { courseSummary, type Course } from '@/lib/courses';
 import { thumbnailOf } from '@/lib/display';
 import { createStore, useStore } from '@/lib/store';
 import { color, GUTTER, radius, text } from '@/theme';
-import { Sheet } from './Sheet';
+import { Sheet, SheetTitle } from './Sheet';
 import { LoadError } from './StateView';
 import { hideToast } from './Toast';
 import { Text } from './Text';
@@ -42,7 +42,7 @@ function CourseList({ placeId }: { placeId: string }) {
   const coverOf = (course: Course) => course.days.flat().map((id) => places.get(id)).find((place) => place && thumbnailOf(place));
   return (
     <>
-      <Title>어느 코스에 담을까요?</Title>
+      <SheetTitle onClose={close}>어느 코스에 담을까요?</SheetTitle>
       {!courses && <LoadError device onRetry={reloadCourses} />}
       {courses && <ScrollView style={{ flexGrow: 0 }}>
         {courses.map((course) => (
@@ -77,22 +77,6 @@ function CourseList({ placeId }: { placeId: string }) {
   );
 }
 
-function Title({ children }: { children: string }) {
-  return (
-    <View style={styles.head}>
-      <Text accessibilityRole="header" style={[text.title3, { flex: 1 }]}>{children}</Text>
-      <Pressable
-        onPress={close}
-        accessibilityRole="button"
-        accessibilityLabel="닫기"
-        style={({ pressed }) => [styles.close, pressed && { backgroundColor: color.surface }]}
-      >
-        <X size={20} strokeWidth={1.7} color={color.ink} />
-      </Pressable>
-    </View>
-  );
-}
-
 function NewCourse({ placeId }: { placeId?: string }) {
   const [name, setName] = useState('');
   const [empty, setEmpty] = useState(false);
@@ -103,7 +87,7 @@ function NewCourse({ placeId }: { placeId?: string }) {
   };
   return (
     <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled">
-      <Title>새 코스 만들기</Title>
+      <SheetTitle onClose={close}>새 코스 만들기</SheetTitle>
       <View style={styles.form}>
         <TextInput
           autoFocus
@@ -137,8 +121,6 @@ function NewCourse({ placeId }: { placeId?: string }) {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: GUTTER - 14 },
-  close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10 },
   thumb: { width: 48, height: 48, borderRadius: radius.md },
   plus: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.surface },

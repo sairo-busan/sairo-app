@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Play } from 'lucide-react-native';
 import { useQuery } from '@/hooks/useQuery';
@@ -8,16 +8,18 @@ import { color, GUTTER, radius, text } from '@/theme';
 import { Photo } from './Photo';
 import { Text } from './Text';
 
-/** 장소가 나온 영상. 없거나 조회에 실패하면 묶음을 통째로 뺀다 */
+/** 장소가 나온 영상 중 앱에서 재생할 수 있는 것. 없거나 조회에 실패하면 묶음을 통째로 뺀다 */
 export function ReelsInPlace({ placeId }: { placeId: string }) {
   const router = useRouter();
+  const { fontScale } = useWindowDimensions();
   const query = useQuery<Video[]>(`/api/place/${placeId}/videos`);
-  if (query.status !== 'ok' || query.data.length === 0) return null;
+  const videos = query.status === 'ok' ? query.data.filter((video) => video.embeddable) : [];
+  if (videos.length === 0) return null;
   return (
     <View style={styles.section}>
       <Text accessibilityRole="header" style={[text.title3, { paddingHorizontal: GUTTER }]}>이 장소가 나온 릴스</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
-        {query.data.map((video) => {
+        {videos.map((video) => {
           const time = playTime(video.duration);
           return (
             <Pressable
@@ -38,7 +40,7 @@ export function ReelsInPlace({ placeId }: { placeId: string }) {
                   </View>
                 )}
               </View>
-              <Text style={text.label}>{video.title}</Text>
+              <Text numberOfLines={fontScale > 1.3 ? 3 : 2} style={text.label}>{video.title}</Text>
               <Text style={text.caption}>{video.channelTitle}</Text>
             </Pressable>
           );
