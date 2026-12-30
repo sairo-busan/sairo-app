@@ -2,8 +2,8 @@ import { createContext, use, useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ChevronDown } from 'lucide-react-native';
 import { GestureDetector, useNativeGesture, usePanGesture, type PanGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { menuAway } from '@/lib/tabBar';
 import { color, radius } from '@/theme';
 
@@ -19,7 +19,16 @@ export function MapSheet({ half, max, cover, menu, full, onFull, head, children 
   const scrolled = useSharedValue(0);
   const usedByScroll = useSharedValue(0);
   const fromTop = useSharedValue(true);
-  const rest = useDerivedValue(() => withTiming(full ? max : half));
+  const goal = full ? max : half;
+  const heading = useSharedValue(goal);
+  const rest = useSharedValue(goal);
+  useEffect(() => {
+    scheduleOnUI(() => {
+      if (heading.get() === goal) return;
+      heading.set(goal);
+      rest.set(withTiming(goal));
+    });
+  }, [goal, heading, rest]);
   const box = useAnimatedStyle(() => {
     const height = Math.min(max, Math.max(half, rest.get() - drag.get()));
     if (cover === undefined) return { height, paddingTop: 0, borderTopLeftRadius: radius.xl2, borderTopRightRadius: radius.xl2 };
@@ -34,22 +43,31 @@ export function MapSheet({ half, max, cover, menu, full, onFull, head, children 
       else if (away !== before) menuAway.set(withTiming(0));
     },
   );
+  // 창이 손을 따라 내려오는 동안에는 내용이 조금 밀려도 창이 계속 따라간다
+  const follow = (y: number) => {
+    'worklet';
+    if (full && scrolled.get() > 0 && drag.get() <= 0) usedByScroll.set(y);
+    drag.set(y - usedByScroll.get());
+  };
   const pan = usePanGesture({
     activeOffsetY: [-8, 8],
     failOffsetX: [-12, 12],
     onBegin: () => fromTop.set(scrolled.get() <= 0),
     onActivate: () => usedByScroll.set(0),
-    onUpdate: (e) => {
-      if (full && scrolled.get() > 0) usedByScroll.set(e.translationY);
-      drag.set(e.translationY - usedByScroll.get());
-    },
-    // 짧게 튕기면 이동 거리가 거의 0으로 온다. 그때는 속도로 정한다
+    onUpdate: (e) => follow(e.translationY),
+    // 짧게 튕기면 마지막 이동은 onUpdate 없이 여기로만 오고, 거리나 속도 한쪽이 0일 수 있다
     onDeactivate: (e) => {
-      if (e.canceled) return;
+      follow(e.translationY);
       const flick = fromTop.get() && Math.abs(e.velocityY) > 500;
-      if (flick || Math.abs(drag.get()) > 60) scheduleOnRN(onFull, (flick ? e.velocityY : drag.get()) < 0);
+      const moved = !e.canceled && (flick || Math.abs(drag.get()) > 60);
+      const up = moved ? (flick ? e.velocityY : drag.get()) < 0 : full;
+      // 손을 뗀 자리에서 바로 이어 간다
+      rest.set(Math.min(max, Math.max(half, rest.get() - drag.get())));
+      drag.set(0);
+      heading.set(up ? max : half);
+      rest.set(withTiming(up ? max : half));
+      if (moved) scheduleOnRN(onFull, up);
     },
-    onFinalize: () => drag.set(withTiming(0)),
   });
   return (
     <GestureDetector gesture={pan}>
