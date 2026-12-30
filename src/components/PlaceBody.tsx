@@ -1,7 +1,8 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { ListPlus, Navigation, Share, type LucideIcon } from 'lucide-react-native';
+import { Copy, ListPlus, Navigation, Share, type LucideIcon } from 'lucide-react-native';
 import { openCourseSheet } from './CourseSheet';
 import { KakaoMap } from './KakaoMap';
 import { MapInSheet } from './MapSheet';
@@ -55,7 +56,7 @@ export function PlaceBody({ place }: { place: PlaceDetail }) {
       {place.addr1 && (
         <Section title="위치" onTop={setPlaceTop}>
           <SmallMap place={place} sectionTop={placeTop} />
-          <Text style={text.body}>{place.addr1}</Text>
+          <Address value={place.addr1} />
         </Section>
       )}
       <ArticlesInPlace placeId={place.contentId} />
@@ -74,6 +75,28 @@ function SmallMap({ place: { contentId, mapX, mapY }, sectionTop }: { place: Pla
       <MapInSheet bottom={sectionTop + bottom}>
         <KakaoMap still pins={[{ id: contentId, latitude: mapY, longitude: mapX }]} onFail={onFail} style={{ flex: 1 }} />
       </MapInSheet>
+    </View>
+  );
+}
+
+function Address({ value }: { value: string }) {
+  const copy = () => {
+    Clipboard.setStringAsync(value).then(
+      () => showToast('주소를 복사했어요'),
+      () => showToast('주소를 복사하지 못했어요'),
+    );
+  };
+  return (
+    <View style={styles.address}>
+      <Text style={[text.body, styles.addressText]}>{value}</Text>
+      <Pressable
+        onPress={copy}
+        accessibilityRole="button"
+        accessibilityLabel="주소 복사"
+        style={({ pressed }) => [styles.copy, pressed && { backgroundColor: color.surface }]}
+      >
+        <Copy size={20} strokeWidth={1.7} color={color.ink} />
+      </Pressable>
     </View>
   );
 }
@@ -145,6 +168,9 @@ function Action({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onP
 const styles = StyleSheet.create({
   head: { gap: 4, paddingHorizontal: GUTTER, paddingTop: 20 },
   smallMap: { height: 120, overflow: 'hidden', borderRadius: radius.lg, backgroundColor: color.surface },
+  address: { flexDirection: 'row', alignItems: 'center', marginTop: -12 },
+  addressText: { flexShrink: 1, paddingVertical: 12 },
+  copy: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   tip: { flexDirection: 'row', gap: 6 },
   article: { minHeight: 48, paddingVertical: 8, borderRadius: radius.md },
   more: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
