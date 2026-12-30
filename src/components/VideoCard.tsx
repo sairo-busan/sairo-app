@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Play } from 'lucide-react-native';
 import type { Video } from '@/lib/api';
-import { playTime } from '@/lib/display';
+import { joinMeta, playTime } from '@/lib/display';
 import { color, radius, text } from '@/theme';
 import { Photo } from './Photo';
 import { Text } from './Text';
@@ -12,11 +12,12 @@ export function VideoCard({ video, from, where, width, height }: { video: Video;
   const router = useRouter();
   const { fontScale } = useWindowDimensions();
   const time = playTime(video.duration);
+  const meta = joinMeta(video.channelTitle, !!video.placeCount && `장소 ${video.placeCount}곳`);
   return (
     <Pressable
       onPress={() => router.navigate({ pathname: '/video/[id]', params: { id: video.videoId, from } })}
       accessibilityRole="button"
-      accessibilityLabel={[where, video.title, video.channelTitle, time].filter(Boolean).join(', ')}
+      accessibilityLabel={[where, video.title, meta, time].filter(Boolean).join(', ')}
       style={({ pressed }) => [{ width, gap: 4 }, pressed && { opacity: 0.8 }]}
     >
       <View style={[styles.thumb, { height }]}>
@@ -32,7 +33,7 @@ export function VideoCard({ video, from, where, width, height }: { video: Video;
       </View>
       {where && <Text style={[text.caption, { color: color.ink, fontWeight: '700' }]}>{where}</Text>}
       <Text numberOfLines={fontScale > 1.3 ? 3 : 2} style={text.label}>{video.title}</Text>
-      <Text style={text.caption}>{video.channelTitle}</Text>
+      <Text style={text.caption}>{meta}</Text>
     </Pressable>
   );
 }

@@ -48,6 +48,8 @@ export type Video = {
   duration: string;
   isShort: boolean;
   embeddable: boolean;
+  /** GET /api/videos?section= 에만 있다 */
+  placeCount?: number;
 };
 
 export type VideoDetail = Video & { places: Place[] };

@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
 const dir = new URL('./sample/', import.meta.url);
-const { places, authors, articles, videos, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
+const { places, authors, articles, videos, sections, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
 const port = Number(process.env.PORT ?? 4010);
 
 createServer((req, res) => {
@@ -64,6 +64,12 @@ createServer((req, res) => {
   const [minLon, minLat, maxLon, maxLat] = (query.get('bbox') ?? '').split(',').map(Number);
   const inBox = (p) => p?.mapX > minLon && p.mapX < maxLon && p.mapY > minLat && p.mapY < maxLat;
   if (url.pathname === '/api/videos') {
+    const section = query.get('section');
+    if (section) {
+      const ids = sections[section];
+      if (!ids) return send(400, { error: '모르는 section' });
+      return send(200, ids.map((id) => videos.find((v) => v.videoId === id)).map((v) => ({ ...toVideo(v), placeCount: v.placeIds.length })));
+    }
     const category = query.get('category');
     return send(200, videos
       .filter((v) => v.embeddable && (!category || v.category === category) && v.placeIds.some((id) => inBox(byId(id))))

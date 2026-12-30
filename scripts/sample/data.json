@@ -24,6 +24,10 @@
     { "videoId": "LXb3EKWsInQ", "title": "[샘플] 저녁에 다시 가 본 시장", "channelTitle": "샘플 채널", "thumbnail": "/market.jpg", "duration": "PT5M14S", "isShort": false, "embeddable": true, "category": "시장", "placeIds": ["sample:bupyeong"] },
     { "videoId": "sample-none", "title": "[샘플] 앱에서 재생할 수 없는 영상은 이렇게 보여요", "channelTitle": "샘플 채널", "thumbnail": null, "duration": "PT35S", "isShort": true, "embeddable": false, "category": "시장", "placeIds": ["sample:bupyeong", "sample:bare"] }
   ],
+  "sections": {
+    "hot": ["M7lc1UVf-VE", "jNQXAC9IVRw", "aqz-KE-bpKQ"],
+    "busan-food": ["YE7VzlLtp-4", "LXb3EKWsInQ", "M7lc1UVf-VE"]
+  },
   "articles": [
     {
       "id": "sample-dadaepo-evening", "kind": "editor", "hero": true,

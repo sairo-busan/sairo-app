@@ -9,6 +9,7 @@ import { HomeTabs } from '@/components/HomeTabs';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
+import { TrendTab } from '@/components/TrendTab';
 import { useQuery } from '@/hooks/useQuery';
 import { getHomeArticles, type ArticleListItem, type HomeArticles, type Weather } from '@/lib/api';
 import { ALL, CATEGORIES } from '@/lib/categories';
@@ -48,7 +49,7 @@ export default function Home() {
   );
 }
 
-const BODIES: Record<HomeTab, () => ReactNode> = { '사이로 Pick': Pick, 트렌드: Soon, '내 장소': Soon, 사이로톡: Soon };
+const BODIES: Record<HomeTab, () => ReactNode> = { '사이로 Pick': Pick, 트렌드: TrendTab, '내 장소': Soon, 사이로톡: Soon };
 
 function Soon() {
   return (
