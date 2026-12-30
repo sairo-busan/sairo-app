@@ -13,8 +13,9 @@ export type RegionMapRef = {
 };
 
 /** 손으로 움직이면 onMove 를 부른다. 지도 자신은 핀을 다시 찾지 않는다 */
-export function RegionMap({ ref, places, selected, me, covered, onReady, onMove, onSelect, onFail, style }: {
+export function RegionMap({ ref, start = BUSAN, places, selected, me, covered, onReady, onMove, onSelect, onFail, style }: {
   ref: Ref<RegionMapRef>;
+  start?: Coordinate;
   places: Place[];
   selected: string | null;
   me: Coordinate | null;
@@ -51,7 +52,7 @@ export function RegionMap({ ref, places, selected, me, covered, onReady, onMove,
       ref={map}
       style={style}
       onLayout={(e) => setSize(e.nativeEvent.layout)}
-      initialCamera={{ ...BUSAN, zoomLevel: 15 }}
+      initialCamera={{ latitude: start.latitude, longitude: start.longitude, zoomLevel: 15 }}
       options={{ padding: { ...covered, left: 0, right: 0 }, logo: { gravity: 'bottomLeft', x: 12, y: 8 }, gestures: { rotate: false, tilt: false, rotateZoom: false } }}
       labels={{
         styles: LABEL_STYLES,

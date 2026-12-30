@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
-import { useFocusEffect } from 'expo-router';
-import { Navigation, RotateCcw, X } from 'lucide-react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { ChevronLeft, Navigation, RotateCcw, X } from 'lucide-react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryChips } from './CategoryChips';
@@ -20,6 +20,7 @@ import { VideoGrid } from './VideoGrid';
 import { useQuery } from '@/hooks/useQuery';
 import { getRegion, type Place, type PlaceDetail, type RegionVideo } from '@/lib/api';
 import { ALL } from '@/lib/categories';
+import { toPins } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 /** 지도의 범위를 알 수 없을 때 찾을 범위. 부산 전체다 */
@@ -31,8 +32,10 @@ const giveUp = () => new Promise<never>((_, reject) => setTimeout(() => reject(n
 /** 카카오 지도는 한국 밖을 빈 면으로 그린다 */
 const inKorea = ({ latitude, longitude }: { latitude: number; longitude: number }) => latitude > 33 && latitude < 39 && longitude > 124 && longitude < 132;
 
-export function MapScreen() {
-  const { top } = useSafeAreaInsets();
+/** start 를 주면 탭이 아니라 쌓인 화면이다. 그 장소를 고른 채로 열고, 뒤로 가면 온 곳으로 돌아간다 */
+export function MapScreen({ start }: { start?: Place }) {
+  const router = useRouter();
+  const { top, bottom } = useSafeAreaInsets();
   const map = useRef<RegionMapRef>(null);
   const [height, setHeight] = useState(0);
   const [headHeight, setHeadHeight] = useState(0);
@@ -40,11 +43,11 @@ export function MapScreen() {
   const [region, setRegion] = useState<string | null>(null);
   const [moved, setMoved] = useState(false);
   const [category, setCategory] = useState(ALL);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(start?.contentId ?? null);
   const [full, setFull] = useState(false);
   const [word, setWord] = useState('');
   /** 검색해서 고른 장소. 지금 범위 밖이어도 핀을 둔다 */
-  const [found, setFound] = useState<Place | null>(null);
+  const [found, setFound] = useState<Place | null>(start ?? null);
   const [me, setMe] = useState<{ latitude: number; longitude: number } | null>(null);
   const query = useQuery(region && new URLSearchParams({ bbox: region, ...(category !== ALL && { category }) }).toString(), getRegion);
 
@@ -59,7 +62,7 @@ export function MapScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!word && !full && !selected) return;
+      if (!word && !full && (!selected || selected === start?.contentId)) return;
       const back = BackHandler.addEventListener('hardwareBackPress', () => {
         if (word) setWord('');
         else if (full) setFull(false);
@@ -67,15 +70,19 @@ export function MapScreen() {
         return true;
       });
       return () => back.remove();
-    }, [word, full, selected]),
+    }, [word, full, selected, start]),
   );
 
-  async function search() {
+  async function load() {
     const next = await map.current?.region().catch(() => null);
-    setSelected(null);
-    setFound(null);
     setMoved(false);
     setRegion(next ?? BUSAN_BOX);
+  }
+
+  function search() {
+    setSelected(null);
+    setFound(null);
+    void load();
   }
 
   function pick(place: Place) {
@@ -125,7 +132,8 @@ export function MapScreen() {
           selected={selected}
           me={me}
           covered={{ top: over, bottom: half }}
-          onReady={search}
+          start={toPins([start ?? null])[0]}
+          onReady={load}
           onMove={() => setMoved(true)}
           onSelect={setSelected}
           onFail={onFail}
@@ -186,7 +194,7 @@ export function MapScreen() {
             </>
           )}
           {full && (
-            <View pointerEvents="box-none" style={styles.toMap}>
+            <View pointerEvents="box-none" style={[styles.toMap, start && { bottom: bottom + 16 }]}>
               <MapButton onPress={() => setFull(false)} />
             </View>
           )}
@@ -199,6 +207,16 @@ export function MapScreen() {
       )}
       <View onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)} style={[styles.head, { top }]}>
         <View style={styles.searchRow}>
+          {start && (
+            <Pressable
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              accessibilityRole="button"
+              accessibilityLabel="뒤로"
+              style={({ pressed }) => [styles.back, pressed && { backgroundColor: color.surface }]}
+            >
+              <ChevronLeft size={20} strokeWidth={1.7} color={color.ink} />
+            </Pressable>
+          )}
           <SearchField value={word} onChange={setWord} />
         </View>
         <CategoryChips
@@ -257,6 +275,7 @@ const styles = StyleSheet.create({
   search: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   searchButton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, borderWidth: 1, borderColor: color.line, borderRadius: radius.full, backgroundColor: color.page },
   me: { position: 'absolute', right: 16, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.line, borderRadius: radius.full, backgroundColor: color.page },
+  back: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.line, borderRadius: radius.full, backgroundColor: color.page },
   title: { paddingHorizontal: GUTTER, paddingBottom: 12 },
   close: { position: 'absolute', top: 20, right: 8, zIndex: 1, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   row: { gap: 12, paddingHorizontal: GUTTER, paddingBottom: 16 },
