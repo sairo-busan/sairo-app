@@ -55,6 +55,7 @@ export function MapScreen({ start }: { start?: Place }) {
   const searching = word.trim() !== '';
   const inRegion = query.status === 'ok' ? query.data.places : [];
   const half = Math.round(height * 0.45);
+  const covered = full && selected !== null;
   const onFail = useCallback(() => {
     setFailed(true);
     setRegion(BUSAN_BOX);
@@ -158,10 +159,45 @@ export function MapScreen({ start }: { start?: Place }) {
           <Navigation size={20} strokeWidth={1.7} color={color.ink} fill={color.ink} />
         </Pressable>
       )}
+      {searching && (
+        <View style={[StyleSheet.absoluteFill, { paddingTop: over, backgroundColor: color.page }]}>
+          <SearchResults word={word.trim()} onPick={pick} />
+        </View>
+      )}
+      <View
+        onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)}
+        importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={covered}
+        style={[styles.head, { top }]}
+      >
+        <View style={styles.searchRow}>
+          {start && (
+            <Pressable
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              accessibilityRole="button"
+              accessibilityLabel="뒤로"
+              style={({ pressed }) => [styles.back, pressed && { backgroundColor: color.surface }]}
+            >
+              <ChevronLeft size={20} strokeWidth={1.7} color={color.ink} />
+            </Pressable>
+          )}
+          <SearchField value={word} onChange={setWord} />
+        </View>
+        <CategoryChips
+          value={category}
+          onChange={(name) => {
+            setWord('');
+            setSelected(null);
+            setFound(null);
+            setCategory(name);
+          }}
+        />
+      </View>
       {height > 0 && !searching && (
         <MapSheet
           half={half}
-          max={height - over}
+          max={selected ? height : height - over}
+          cover={selected ? top : undefined}
           full={full}
           onFull={setFull}
           head={
@@ -173,7 +209,7 @@ export function MapScreen({ start }: { start?: Place }) {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="닫기"
-                style={({ pressed }) => [styles.close, pressed && { backgroundColor: color.surface }]}
+                style={({ pressed }) => [styles.close, full && { top }, pressed && { backgroundColor: color.surface }]}
               >
                 <X size={24} strokeWidth={1.7} color={color.ink} />
               </Pressable>
@@ -200,35 +236,6 @@ export function MapScreen({ start }: { start?: Place }) {
           )}
         </MapSheet>
       )}
-      {searching && (
-        <View style={[StyleSheet.absoluteFill, { paddingTop: over, backgroundColor: color.page }]}>
-          <SearchResults word={word.trim()} onPick={pick} />
-        </View>
-      )}
-      <View onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)} style={[styles.head, { top }]}>
-        <View style={styles.searchRow}>
-          {start && (
-            <Pressable
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              accessibilityRole="button"
-              accessibilityLabel="뒤로"
-              style={({ pressed }) => [styles.back, pressed && { backgroundColor: color.surface }]}
-            >
-              <ChevronLeft size={20} strokeWidth={1.7} color={color.ink} />
-            </Pressable>
-          )}
-          <SearchField value={word} onChange={setWord} />
-        </View>
-        <CategoryChips
-          value={category}
-          onChange={(name) => {
-            setWord('');
-            setSelected(null);
-            setFound(null);
-            setCategory(name);
-          }}
-        />
-      </View>
     </GestureHandlerRootView>
   );
 }

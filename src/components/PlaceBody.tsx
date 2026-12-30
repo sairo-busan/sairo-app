@@ -66,12 +66,12 @@ export function PlaceBody({ place }: { place: PlaceDetail }) {
 /** 좌표가 없거나 지도를 못 그리면 자리를 만들지 않는다 */
 function SmallMap({ place: { contentId, mapX, mapY }, sectionTop }: { place: PlaceDetail; sectionTop: number }) {
   const [failed, setFailed] = useState(false);
-  const [top, setTop] = useState(0);
+  const [bottom, setBottom] = useState(0);
   const onFail = useCallback(() => setFailed(true), []);
   if (failed || mapX == null || mapY == null) return null;
   return (
-    <View onLayout={(e) => setTop(e.nativeEvent.layout.y)} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.smallMap}>
-      <MapInSheet top={sectionTop + top}>
+    <View onLayout={(e) => setBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.smallMap}>
+      <MapInSheet bottom={sectionTop + bottom}>
         <KakaoMap still pins={[{ id: contentId, latitude: mapY, longitude: mapX }]} onFail={onFail} style={{ flex: 1 }} />
       </MapInSheet>
     </View>

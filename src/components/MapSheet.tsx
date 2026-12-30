@@ -1,5 +1,6 @@
 import { createContext, use, useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ChevronDown } from 'lucide-react-native';
 import { GestureDetector, useNativeGesture, usePanGesture, type PanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -8,13 +9,18 @@ import { color, radius } from '@/theme';
 /** scrolled 는 시트 안의 내용을 내린 거리 */
 const SheetContext = createContext<{ pan: PanGesture; scrolled: SharedValue<number>; full: boolean } | null>(null);
 
-/** 지도 위에 반쯤 걸친 시트. 어디를 끌어도 시트가 먼저 끝까지 올라가고, 내용이 맨 위일 때 끌어 내리면 내려온다. 스크롤할 내용은 SheetScroll 에 넣는다 */
-export function MapSheet({ half, max, full, onFull, head, children }: { half: number; max: number; full: boolean; onFull: (full: boolean) => void; head: ReactNode; children: ReactNode }) {
+/** 지도 위에 반쯤 걸친 시트. 어디를 끌어도 시트가 먼저 끝까지 올라가고, 내용이 맨 위일 때 끌어 내리면 내려온다. 스크롤할 내용은 SheetScroll 에 넣는다. cover 는 화면 전체를 덮는 창의 위쪽 안전 영역이다 */
+export function MapSheet({ half, max, cover, full, onFull, head, children }: { half: number; max: number; cover?: number; full: boolean; onFull: (full: boolean) => void; head: ReactNode; children: ReactNode }) {
   const drag = useSharedValue(0);
   const scrolled = useSharedValue(0);
   const usedByScroll = useSharedValue(0);
   const rest = useDerivedValue(() => withTiming(full ? max : half));
-  const box = useAnimatedStyle(() => ({ height: Math.min(max, Math.max(half, rest.get() - drag.get())) }));
+  const box = useAnimatedStyle(() => {
+    const height = Math.min(max, Math.max(half, rest.get() - drag.get()));
+    if (cover === undefined) return { height, paddingTop: 0, borderTopLeftRadius: radius.xl2, borderTopRightRadius: radius.xl2 };
+    const corner = Math.min(radius.xl2, max - height);
+    return { height, paddingTop: Math.max(0, height - max + cover + 10), borderTopLeftRadius: corner, borderTopRightRadius: corner };
+  });
   const pan = usePanGesture({
     activeOffsetY: [-8, 8],
     failOffsetX: [-12, 12],
@@ -38,7 +44,7 @@ export function MapSheet({ half, max, full, onFull, head, children }: { half: nu
           hitSlop={{ top: 10, bottom: 10 }}
           style={styles.grip}
         >
-          <View style={styles.handle} />
+          {full && cover !== undefined ? <ChevronDown size={24} strokeWidth={1.7} color={color.ink} style={styles.down} /> : <View style={styles.handle} />}
         </Pressable>
         {head}
         <SheetContext value={{ pan, scrolled, full }}>{children}</SheetContext>
@@ -47,15 +53,13 @@ export function MapSheet({ half, max, full, onFull, head, children }: { half: nu
   );
 }
 
-const GRIP = 28;
-
 /**
  * 시트 안의 작은 지도를 감싼다. 안드로이드의 지도는 창 뒤에 그려져 스크롤 밖으로 나가도 잘리지 않고 큰 지도 자리에 비친다.
- * 시트 위로 넘어가기 전에 화면 밖으로 치운다. top 은 내용 맨 위에서 지도까지의 거리다. 시트 밖에서는 그대로 그린다
+ * 다 넘어가면 화면 밖으로 치운다. bottom 은 내용 맨 위에서 지도 아래쪽 끝까지의 거리다. 시트 밖에서는 그대로 그린다
  */
-export function MapInSheet({ top, children }: { top: number; children: ReactNode }) {
+export function MapInSheet({ bottom, children }: { bottom: number; children: ReactNode }) {
   const scrolled = use(SheetContext)?.scrolled;
-  const away = useAnimatedStyle(() => ({ transform: [{ translateX: scrolled && scrolled.get() > top + GRIP ? 10_000 : 0 }] }));
+  const away = useAnimatedStyle(() => ({ transform: [{ translateX: scrolled && scrolled.get() > bottom ? 10_000 : 0 }] }));
   return <Animated.View style={[{ flex: 1 }, away]}>{children}</Animated.View>;
 }
 
@@ -80,7 +84,8 @@ export function SheetScroll({ children, contentContainerStyle }: { children: Rea
 }
 
 const styles = StyleSheet.create({
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden', borderTopLeftRadius: radius.xl2, borderTopRightRadius: radius.xl2, backgroundColor: color.page },
-  grip: { height: GRIP, alignItems: 'center', justifyContent: 'center' },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden', backgroundColor: color.page },
+  grip: { height: 28, alignItems: 'center', justifyContent: 'center' },
+  down: { position: 'absolute', top: 2, left: 16 },
   handle: { width: 36, height: 4, borderRadius: radius.full, backgroundColor: color.line },
 });
