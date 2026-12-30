@@ -7,7 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryChips } from './CategoryChips';
 import { MapButton } from './MapButton';
-import { MapSheet } from './MapSheet';
+import { MapSheet, SheetScroll } from './MapSheet';
 import { PlaceBody } from './PlaceBody';
 import { SearchField, SearchResults } from './PlaceSearch';
 import { RegionMap, type RegionMapRef } from './RegionMap';
@@ -189,7 +189,7 @@ export function MapScreen({ start }: { start?: Place }) {
           ) : (
             <>
               {query.status === 'loading' && <Skeleton bars={[{ height: 150 }, { height: 20, width: '60%' }]} />}
-              {(query.status === 'error' || query.status === 'notFound') && <ScrollView><LoadError onRetry={query.retry} /></ScrollView>}
+              {(query.status === 'error' || query.status === 'notFound') && <SheetScroll><LoadError onRetry={query.retry} /></SheetScroll>}
               {query.status === 'ok' && <Reels videos={query.data.videos} full={full} />}
             </>
           )}
@@ -236,19 +236,19 @@ export function MapScreen({ start }: { start?: Place }) {
 function Reels({ videos, full }: { videos: RegionVideo[]; full: boolean }) {
   if (videos.length === 0) {
     return (
-      <ScrollView>
+      <SheetScroll>
         <StateView title="이 지역에는 아직 릴스가 없어요" body="지도를 옮겨 다른 지역을 찾아보세요" />
-      </ScrollView>
+      </SheetScroll>
     );
   }
   return full ? (
-    <VideoGrid videos={videos} whereOf={whereOf} />
+    <VideoGrid Scroll={SheetScroll} videos={videos} whereOf={whereOf} />
   ) : (
-    <ScrollView>
+    <SheetScroll>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {videos.map((video) => <VideoCard key={video.videoId} video={video} where={whereOf(video)} width={140} height={148} />)}
       </ScrollView>
-    </ScrollView>
+    </SheetScroll>
   );
 }
 
@@ -259,12 +259,12 @@ function SelectedPlace({ id }: { id: string }) {
   const toastSpace = useToastSpace();
   const query = useQuery<PlaceDetail>(`/api/place/${id}`);
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: toastSpace }}>
+    <SheetScroll contentContainerStyle={{ paddingBottom: toastSpace }}>
       {query.status === 'loading' && <Skeleton bars={[{ height: 38, width: '60%' }, { height: 24, width: '80%' }]} />}
       {query.status === 'error' && <LoadError onRetry={query.retry} />}
       {query.status === 'notFound' && <StateView title="장소를 찾을 수 없어요" body="장소 정보가 아직 준비되지 않았어요" />}
       {query.status === 'ok' && <PlaceBody place={query.data} />}
-    </ScrollView>
+    </SheetScroll>
   );
 }
 
