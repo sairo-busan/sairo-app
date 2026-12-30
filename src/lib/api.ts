@@ -1,4 +1,4 @@
-/** cultural-fit-busan PR #72 · #73 · #79 · #83 응답 중 화면이 쓰는 칸만 적는다 */
+/** 서버 응답 중 화면이 쓰는 칸만 적는다 */
 
 /** GET /api/places/by-ids 의 한 줄. 글 상세의 장소도 같은 모양이다 */
 export type Place = {
