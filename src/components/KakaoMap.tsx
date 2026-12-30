@@ -9,16 +9,21 @@ const KEY = process.env.EXPO_PUBLIC_KAKAO_NATIVE_KEY;
 let starting: Promise<void> | undefined;
 const start = () => (starting ??= KEY ? initializeKakaoMapSDK(KEY) : Promise.reject(new Error('EXPO_PUBLIC_KAKAO_NATIVE_KEY 가 비어 있다')));
 
-/** 핀이 모두 들어오게 여는 지도. covered 는 위아래에서 다른 요소가 덮는 높이로, 핀과 로고가 그 밖에 놓인다. route 면 핀을 받은 순서대로 점선으로 잇는다. 지도를 못 그리면 onFail 을 부른다 */
-export function KakaoMap({ pins, route, still, covered = NOTHING, onFail, style }: { pins: Pin[]; route?: boolean; still?: boolean; covered?: { top: number; bottom: number }; onFail: () => void; style?: StyleProp<ViewStyle> }) {
-  const map = useRef<KakaoMapViewRef>(null);
+/** 지도를 그릴 준비가 되면 true. 키가 없거나 시작하지 못하면 onFail 을 부른다 */
+export function useMapSdk(onFail: () => void) {
   const [started, setStarted] = useState(false);
-  const [ready, setReady] = useState(false);
-  const places = JSON.stringify(pins.map(({ latitude, longitude }) => ({ latitude, longitude })));
-
   useEffect(() => {
     start().then(() => setStarted(true), onFail);
   }, [onFail]);
+  return started;
+}
+
+/** 핀이 모두 들어오게 여는 지도. covered 는 위아래에서 다른 요소가 덮는 높이로, 핀과 로고가 그 밖에 놓인다. route 면 핀을 받은 순서대로 점선으로 잇는다. 지도를 못 그리면 onFail 을 부른다 */
+export function KakaoMap({ pins, route, still, covered = NOTHING, onFail, style }: { pins: Pin[]; route?: boolean; still?: boolean; covered?: { top: number; bottom: number }; onFail: () => void; style?: StyleProp<ViewStyle> }) {
+  const map = useRef<KakaoMapViewRef>(null);
+  const started = useMapSdk(onFail);
+  const [ready, setReady] = useState(false);
+  const places = JSON.stringify(pins.map(({ latitude, longitude }) => ({ latitude, longitude })));
 
   useEffect(() => {
     const coordinates = JSON.parse(places);
@@ -56,7 +61,7 @@ export function KakaoMap({ pins, route, still, covered = NOTHING, onFail, style 
 }
 
 const NOTHING = { top: 0, bottom: 0 };
-const BUSAN = { latitude: 35.1016, longitude: 129.0261 };
+export const BUSAN = { latitude: 35.1016, longitude: 129.0261 };
 const STILL = { pan: false, zoom: false, rotate: false, tilt: false, rotateZoom: false, doubleTapZoomIn: false, twoFingerTapZoomOut: false, longTapAndDrag: false, oneFingerZoom: false };
 const PIN = Image.resolveAssetSource(require('../../assets/map-pin.png'))!.uri;
 const DASH = Image.resolveAssetSource(require('../../assets/map-dash.png'))!.uri;

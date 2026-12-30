@@ -1,17 +1,16 @@
-import { useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, type ScrollViewInstance } from 'react-native';
+import { useState } from 'react';
+import { FlatList, StyleSheet } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { ArticleCard } from '@/components/ArticleCard';
 import { BackHeader } from '@/components/BackHeader';
+import { CategoryChips } from '@/components/CategoryChips';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useQuery } from '@/hooks/useQuery';
 import { getArticles } from '@/lib/api';
-import { CATEGORIES } from '@/lib/categories';
-import { color, GUTTER, radius, text } from '@/theme';
-
-const ALL = '전체';
+import { ALL } from '@/lib/categories';
+import { GUTTER, radius, text } from '@/theme';
 
 export default function Articles() {
   const params = useLocalSearchParams<{ category?: string; kind?: 'editor' }>();
@@ -20,30 +19,11 @@ export default function Articles() {
     new URLSearchParams({ ...(params.kind && { kind: params.kind }), ...(category !== ALL && { category }) }).toString(),
     getArticles,
   );
-  const chips = useRef<ScrollViewInstance>(null);
 
   return (
     <BackHeader>
       <Text accessibilityRole="header" style={[text.title1, styles.title]}>{params.kind === 'editor' ? '에디터 글' : '여행 글'}</Text>
-      <ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={styles.chips}>
-        {[ALL, ...CATEGORIES.map((c) => c.name)].map((name) => {
-          const selected = name === category;
-          return (
-            <Pressable
-              key={name}
-              onPress={() => setCategory(name)}
-              // 목록 끝쪽 분류로 들어와도 고른 칩이 보이게 한다
-              onLayout={name === params.category ? (e) => chips.current?.scrollTo({ x: e.nativeEvent.layout.x - GUTTER, animated: false }) : undefined}
-              hitSlop={{ top: 8, bottom: 8 }}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              style={({ pressed }) => [styles.chip, pressed && { backgroundColor: color.surface }, selected && styles.chipOn]}
-            >
-              <Text style={[text.label, selected && { color: color.page, fontWeight: '700' }]}>{name}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <CategoryChips value={category} onChange={setCategory} />
       {query.status === 'loading' && <Skeleton bars={[{ height: 16, width: '40%' }, { height: 358, round: radius.xl2 }, { height: 358, round: radius.xl2 }]} />}
       {(query.status === 'error' || query.status === 'notFound') && <LoadError onRetry={query.retry} />}
       {query.status === 'ok' && (
@@ -70,8 +50,5 @@ export default function Articles() {
 
 const styles = StyleSheet.create({
   title: { paddingHorizontal: GUTTER, paddingTop: 16 },
-  chips: { gap: 8, paddingHorizontal: GUTTER, paddingVertical: 12 },
-  chip: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: color.line, borderRadius: radius.full },
-  chipOn: { borderColor: color.ink, backgroundColor: color.ink },
   list: { flexGrow: 1, gap: 12, paddingHorizontal: GUTTER, paddingBottom: 48 },
 });
