@@ -47,6 +47,18 @@ export function MapSheet({ half, max, full, onFull, head, children }: { half: nu
   );
 }
 
+const GRIP = 28;
+
+/**
+ * 시트 안의 작은 지도를 감싼다. 안드로이드의 지도는 창 뒤에 그려져 스크롤 밖으로 나가도 잘리지 않고 큰 지도 자리에 비친다.
+ * 시트 위로 넘어가기 전에 화면 밖으로 치운다. top 은 내용 맨 위에서 지도까지의 거리다. 시트 밖에서는 그대로 그린다
+ */
+export function MapInSheet({ top, children }: { top: number; children: ReactNode }) {
+  const scrolled = use(SheetContext)?.scrolled;
+  const away = useAnimatedStyle(() => ({ transform: [{ translateX: scrolled && scrolled.get() > top + GRIP ? 10_000 : 0 }] }));
+  return <Animated.View style={[{ flex: 1 }, away]}>{children}</Animated.View>;
+}
+
 /** 시트가 끝까지 올라갔을 때만 스크롤된다. 시트가 내려가면 맨 위로 돌아간다 */
 export function SheetScroll({ children, contentContainerStyle }: { children: ReactNode; contentContainerStyle?: StyleProp<ViewStyle> }) {
   const { pan, scrolled, full } = use(SheetContext)!;
@@ -69,6 +81,6 @@ export function SheetScroll({ children, contentContainerStyle }: { children: Rea
 
 const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden', borderTopLeftRadius: radius.xl2, borderTopRightRadius: radius.xl2, backgroundColor: color.page },
-  grip: { height: 28, alignItems: 'center', justifyContent: 'center' },
+  grip: { height: GRIP, alignItems: 'center', justifyContent: 'center' },
   handle: { width: 36, height: 4, borderRadius: radius.full, backgroundColor: color.line },
 });

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { ListPlus, Navigation, Share, type LucideIcon } from 'lucide-react-native';
 import { openCourseSheet } from './CourseSheet';
 import { KakaoMap } from './KakaoMap';
+import { MapInSheet } from './MapSheet';
 import { ReelsInPlace } from './ReelsInPlace';
 import { SaveButton } from './SaveButton';
 import { openShareSheet } from './ShareSheet';
@@ -17,6 +18,7 @@ import { color, GUTTER, radius, text } from '@/theme';
 /** 장소 상세의 사진 아래 본문. 장소 화면과 지도 탭의 시트가 함께 쓴다 */
 export function PlaceBody({ place }: { place: PlaceDetail }) {
   const meta = placeMeta(place);
+  const [placeTop, setPlaceTop] = useState(0);
   const tips = [place.tipsKo.route, place.tipsKo.photo, place.tipsKo.caution].filter((tip) => tip !== null);
   return (
     <>
@@ -51,8 +53,8 @@ export function PlaceBody({ place }: { place: PlaceDetail }) {
         </Section>
       )}
       {place.addr1 && (
-        <Section title="위치">
-          <SmallMap place={place} />
+        <Section title="위치" onTop={setPlaceTop}>
+          <SmallMap place={place} sectionTop={placeTop} />
           <Text style={text.body}>{place.addr1}</Text>
         </Section>
       )}
@@ -62,13 +64,16 @@ export function PlaceBody({ place }: { place: PlaceDetail }) {
 }
 
 /** 좌표가 없거나 지도를 못 그리면 자리를 만들지 않는다 */
-function SmallMap({ place: { contentId, mapX, mapY } }: { place: PlaceDetail }) {
+function SmallMap({ place: { contentId, mapX, mapY }, sectionTop }: { place: PlaceDetail; sectionTop: number }) {
   const [failed, setFailed] = useState(false);
+  const [top, setTop] = useState(0);
   const onFail = useCallback(() => setFailed(true), []);
   if (failed || mapX == null || mapY == null) return null;
   return (
-    <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.smallMap}>
-      <KakaoMap still pins={[{ id: contentId, latitude: mapY, longitude: mapX }]} onFail={onFail} style={{ flex: 1 }} />
+    <View onLayout={(e) => setTop(e.nativeEvent.layout.y)} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.smallMap}>
+      <MapInSheet top={sectionTop + top}>
+        <KakaoMap still pins={[{ id: contentId, latitude: mapY, longitude: mapX }]} onFail={onFail} style={{ flex: 1 }} />
+      </MapInSheet>
     </View>
   );
 }
@@ -105,9 +110,9 @@ function ArticlesInPlace({ placeId }: { placeId: string }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, onTop, children }: { title: string; onTop?: (y: number) => void; children: ReactNode }) {
   return (
-    <View style={styles.section}>
+    <View onLayout={onTop && ((e) => onTop(e.nativeEvent.layout.y))} style={styles.section}>
       <Text accessibilityRole="header" style={text.title3}>{title}</Text>
       {children}
     </View>
@@ -133,7 +138,7 @@ function Action({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onP
 
 const styles = StyleSheet.create({
   head: { gap: 4, paddingHorizontal: GUTTER, paddingTop: 20 },
-  smallMap: { height: 120, overflow: 'hidden', borderRadius: radius.lg },
+  smallMap: { height: 120, overflow: 'hidden', borderRadius: radius.lg, backgroundColor: color.surface },
   tip: { flexDirection: 'row', gap: 6 },
   article: { minHeight: 48, paddingVertical: 8, borderRadius: radius.md },
   more: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
