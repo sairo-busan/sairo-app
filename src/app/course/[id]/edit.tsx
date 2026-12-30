@@ -5,31 +5,37 @@ import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-na
 import { CircleMinus, Equal, Plus } from 'lucide-react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StateView } from '@/components/StateView';
+import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { TextButton } from '@/components/TextButton';
 import { Thumb } from '@/components/Thumb';
-import { setCourseDays, useCourses } from '@/hooks/useCourses';
+import { reloadCourses, setCourseDays, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
 import type { Place } from '@/lib/api';
-import { moveRow, toDays, toRows, type Row } from '@/lib/courses';
+import { moveRow, toDays, toRows, type Course, type Row } from '@/lib/courses';
 import { placeMeta } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
-/** 「완료」를 눌러야 기기에 쓴다 */
 export default function CourseEditScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { top, bottom } = useSafeAreaInsets();
-  const course = useCourses().find((c) => c.id === id);
-  const [rows, setRows] = useState<Row[]>(() => toRows(course?.days ?? []));
-  const places = new Map(usePlaces(rows.filter((row) => row !== null)).rows.map((row) => [row.id, row.place]));
-  const drag = useRowDrag(rows, setRows);
-  const dayCount = rows.filter((row) => row === null).length;
-
+  const courses = useCourses();
+  const course = courses?.find((c) => c.id === id);
+  if (!courses) return <LoadError device onRetry={reloadCourses} />;
   if (!course) {
     return <StateView title="코스를 찾을 수 없어요" body="이 기기에 저장된 코스가 아니에요" action={{ label: '돌아가기', onPress: () => router.back() }} />;
   }
+  return <Editor course={course} />;
+}
+
+/** 「완료」를 눌러야 기기에 쓴다 */
+function Editor({ course }: { course: Course }) {
+  const router = useRouter();
+  const { top, bottom } = useSafeAreaInsets();
+  const [rows, setRows] = useState<Row[]>(() => toRows(course.days));
+  const places = new Map(usePlaces(rows.filter((row) => row !== null)).rows.map((row) => [row.id, row.place]));
+  const drag = useRowDrag(rows, setRows);
+  const dayCount = rows.filter((row) => row === null).length;
 
   /** 끌기를 못 쓰는 화면낭독기 사용자를 위해 한 칸씩 옮긴다 */
   const step = (from: number, by: number) => {
@@ -40,7 +46,7 @@ export default function CourseEditScreen() {
     AccessibilityInfo.announceForAccessibility(`${day}일차 ${to - next.lastIndexOf(null, to)}번째`);
   };
   const finish = () => {
-    if (setCourseDays(id, toDays(rows))) router.back();
+    if (setCourseDays(course.id, toDays(rows))) router.back();
   };
   return (
     <GestureHandlerRootView style={{ flex: 1, paddingTop: top, backgroundColor: color.page }}>
