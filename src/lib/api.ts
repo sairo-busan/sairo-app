@@ -55,7 +55,7 @@ export type VideoDetail = Video & { places: Place[] };
 /** GET /api/videos?bbox=. places 는 샘플 서버에만 있다 */
 export type RegionVideo = Video & { places: Place[] };
 
-/** query 는 bbox 와 category. 범위로 장소를 찾는 GET /api/places 는 샘플 서버에만 있다 */
+/** query 는 bbox 와 category. 범위나 이름(q)으로 장소를 찾는 GET /api/places 는 샘플 서버에만 있다 */
 export async function getRegion(query: string, signal: AbortSignal): Promise<{ videos: RegionVideo[]; places: Place[] }> {
   const [videos, places] = await Promise.all([getJson<RegionVideo[]>(`/api/videos?${query}`, signal), getJson<Place[]>(`/api/places?${query}`, signal)]);
   return { videos, places };

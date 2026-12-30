@@ -72,6 +72,8 @@ createServer((req, res) => {
   // 서버에 아직 없는 API 다
   if (url.pathname === '/api/places') {
     const category = query.get('category');
+    const q = query.get('q');
+    if (q) return send(200, places.filter((p) => p.title.includes(q) || p.addr1?.split(' ')[1]?.includes(q)).map(toPlace));
     return send(200, places.filter((p) => inBox(p) && (!category || category.split('·').includes(p.placeType) || category === p.placeType)).map(toPlace));
   }
   const video = url.pathname.startsWith('/api/videos/') && videos.find((v) => v.videoId === url.pathname.slice('/api/videos/'.length));
