@@ -30,14 +30,14 @@ export function playTime(iso: string): string | null {
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
-/** 초단기실황에서 기온과 강수. 기온이 없으면 null */
+/** 초단기실황에서 기온과 내리는 것. 강수가 없다는 값으로는 맑음과 흐림을 가를 수 없다. 기온이 없으면 null */
 export function currentWeather(items: { category: string; obsrValue: string }[]) {
   const value = (category: string) => Number(items.find((i) => i.category === category)?.obsrValue ?? NaN);
   const temperature = value('T1H');
   const precipitation = value('PTY');
   if (Number.isNaN(temperature)) return null;
-  const sky: 'clear' | 'rain' | 'snow' = [1, 2, 5, 6].includes(precipitation) ? 'rain' : [3, 7].includes(precipitation) ? 'snow' : 'clear';
-  return { temperature: Math.round(temperature), sky };
+  const falling: 'rain' | 'snow' | null = [1, 2, 5, 6].includes(precipitation) ? 'rain' : [3, 7].includes(precipitation) ? 'snow' : null;
+  return { temperature: Math.round(temperature), falling };
 }
 
 export const joinMeta = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ');
