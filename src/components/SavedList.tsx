@@ -4,6 +4,7 @@ import { Bookmark } from 'lucide-react-native';
 import { usePlaces } from '@/hooks/usePlaces';
 import { reloadSaved, useSaved } from '@/hooks/useSaved';
 import { toPins } from '@/lib/display';
+import { openPick } from '@/lib/homeTab';
 import { GUTTER } from '@/theme';
 import { MapButton } from './MapButton';
 import { MissingRow, PlaceRow } from './PlaceRow';
@@ -33,7 +34,7 @@ export function SavedList() {
               Icon={Bookmark}
               title="아직 저장한 곳이 없어요"
               body="마음에 드는 장소의 북마크를 눌러 보세요"
-              action={{ label: '여행 글 보러 가기', onPress: () => router.dismissTo('/') }}
+              action={{ label: '여행 글 보러 가기', onPress: openPick }}
             />
           )
         }

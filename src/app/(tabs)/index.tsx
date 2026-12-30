@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight, CloudRain, LayoutGrid, Snowflake, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArticleCard } from '@/components/ArticleCard';
 import { ArticleRow } from '@/components/ArticleRow';
+import { HomeTabs } from '@/components/HomeTabs';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
@@ -12,6 +13,8 @@ import { useQuery } from '@/hooks/useQuery';
 import { getHomeArticles, type ArticleListItem, type HomeArticles, type Weather } from '@/lib/api';
 import { ALL, CATEGORIES } from '@/lib/categories';
 import { currentWeather, joinMeta } from '@/lib/display';
+import { homeTab, type HomeTab } from '@/lib/homeTab';
+import { useStore } from '@/lib/store';
 import { color, GUTTER, radius, text } from '@/theme';
 
 const CARD_WIDTH = 268;
@@ -22,13 +25,43 @@ const EDITOR_ROWS = 3;
 
 export default function Home() {
   const { top } = useSafeAreaInsets();
-  const query = useQuery('home', getHomeArticles);
+  const tab = useStore(homeTab);
+  const [opened, setOpened] = useState<HomeTab[]>([tab]);
+  if (!opened.includes(tab)) setOpened([...opened, tab]);
   return (
     <View style={{ flex: 1, paddingTop: top, backgroundColor: color.page }}>
       <View style={styles.header}>
         <Text style={styles.logo}>SAIRO</Text>
         <WeatherNow />
       </View>
+      <HomeTabs value={tab} />
+      {/* 한 번 연 탭은 숨겨만 두어 보던 위치와 입력이 남는다 */}
+      {opened.map((name) => {
+        const Body = BODIES[name];
+        return (
+          <View key={name} style={name === tab ? { flex: 1 } : { display: 'none' }}>
+            <Body />
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const BODIES: Record<HomeTab, () => ReactNode> = { '사이로 Pick': Pick, 트렌드: Soon, '내 장소': Soon, 사이로톡: Soon };
+
+function Soon() {
+  return (
+    <View style={styles.soon}>
+      <Text style={[text.body, { color: color.sub }]}>준비 중</Text>
+    </View>
+  );
+}
+
+function Pick() {
+  const query = useQuery('home', getHomeArticles);
+  return (
+    <>
       {query.status === 'loading' && (
         <Skeleton bars={[{ height: 28, width: '60%' }, { height: 358, round: radius.xl2 }, { height: 160 }]} />
       )}
@@ -39,7 +72,7 @@ export default function Home() {
         ) : (
           <StateView title="아직 올라온 글이 없어요" body="새 글이 올라오면 여기에서 볼 수 있어요" />
         ))}
-    </View>
+    </>
   );
 }
 
@@ -175,6 +208,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingVertical: 12 },
   logo: { ...text.title3, letterSpacing: 1 },
   weather: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  soon: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   gutter: { paddingHorizontal: GUTTER },
   content: { paddingTop: 12, paddingBottom: 48 },
   carousel: { flexGrow: 0, marginTop: 12, marginBottom: 32 },

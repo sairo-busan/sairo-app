@@ -11,6 +11,7 @@ import { reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
 import { courseSummary } from '@/lib/courses';
 import { toPins } from '@/lib/display';
+import { openPick } from '@/lib/homeTab';
 import { GUTTER, text } from '@/theme';
 
 export default function CourseScreen() {
@@ -47,7 +48,7 @@ export default function CourseScreen() {
         <StateView
           title="아직 담은 곳이 없어요"
           body="장소에서 「코스에 담기」를 눌러 보세요"
-          action={{ label: '여행 글 보러 가기', onPress: () => router.dismissTo('/') }}
+          action={{ label: '여행 글 보러 가기', onPress: openPick }}
         />
       )}
       {rows.some((row) => row.place !== undefined) && course.days.map((day, i) => (
