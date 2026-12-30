@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, CloudRain, LayoutGrid, Snowflake, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, CloudRain, LayoutGrid, Search, Snowflake, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArticleCard } from '@/components/ArticleCard';
 import { ArticleRow } from '@/components/ArticleRow';
@@ -26,6 +26,7 @@ const LAPS = 100;
 const EDITOR_ROWS = 3;
 
 export default function Home() {
+  const router = useRouter();
   const { top } = useSafeAreaInsets();
   const tab = useStore(homeTab);
   const [opened, setOpened] = useState<HomeTab[]>([tab]);
@@ -34,7 +35,17 @@ export default function Home() {
     <View style={{ flex: 1, paddingTop: top, backgroundColor: color.page }}>
       <View style={styles.header}>
         <Text style={styles.logo}>SAIRO</Text>
-        <WeatherNow />
+        <View style={styles.headerRight}>
+          <WeatherNow />
+          <Pressable
+            onPress={() => router.navigate('/search')}
+            accessibilityRole="button"
+            accessibilityLabel="여행 글 검색"
+            style={({ pressed }) => [styles.search, pressed && { backgroundColor: color.surface }]}
+          >
+            <Search size={24} strokeWidth={1.7} color={color.ink} />
+          </Pressable>
+        </View>
       </View>
       <HomeTabs value={tab} />
       {/* 한 번 연 탭은 숨겨만 두어 보던 위치와 입력이 남는다 */}
@@ -202,7 +213,9 @@ function Category({ name, Icon, isNew, onPress }: { name: string; Icon: LucideIc
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingVertical: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: GUTTER, paddingRight: GUTTER - 12, paddingVertical: 2 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  search: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   logo: { ...text.title3, letterSpacing: 1 },
   weather: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   soon: { flex: 1, alignItems: 'center', justifyContent: 'center' },

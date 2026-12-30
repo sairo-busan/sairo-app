@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useState, type Ref } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { Search, X } from 'lucide-react-native';
 import { useQuery } from '@/hooks/useQuery';
 import type { Place } from '@/lib/api';
@@ -9,16 +9,18 @@ import { LoadError, StateView } from './StateView';
 import { Text } from './Text';
 import { Thumb } from './Thumb';
 
-export function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function SearchField({ value, onChange, label = '사이로 장소 · 동네 검색', autoFocus, ref }: { value: string; onChange: (value: string) => void; label?: string; autoFocus?: boolean; ref?: Ref<TextInputInstance> }) {
   return (
     <View style={styles.field}>
       <Search size={18} strokeWidth={1.7} color={color.sub} />
       <TextInput
+        ref={ref}
+        autoFocus={autoFocus}
         value={value}
         onChangeText={onChange}
-        placeholder="사이로 장소 · 동네 검색"
+        placeholder={label}
         placeholderTextColor={color.sub}
-        accessibilityLabel="사이로 장소 · 동네 검색"
+        accessibilityLabel={label}
         returnKeyType="search"
         style={[text.body, styles.input]}
       />

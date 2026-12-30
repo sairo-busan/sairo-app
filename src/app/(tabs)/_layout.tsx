@@ -18,7 +18,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="(home)"
         options={{ title: '홈', tabBarIcon: ({ color: tint }) => <House size={24} strokeWidth={1.7} color={tint as string} /> }}
       />
       <Tabs.Screen
