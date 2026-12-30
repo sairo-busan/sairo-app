@@ -20,7 +20,8 @@ createServer((req, res) => {
 
   if (/^\/[a-z]+\.jpg$/.test(url.pathname)) {
     try {
-      return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(readFileSync(new URL('.' + url.pathname, dir)));
+      const file = readFileSync(new URL('.' + url.pathname, dir));
+      return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(file);
     } catch {
       return send(404, { error: '사진 없음' });
     }
