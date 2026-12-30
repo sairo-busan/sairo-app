@@ -107,7 +107,7 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
         accessibilityRole="button"
         style={({ pressed }) => [styles.all, pressed && { backgroundColor: color.surface }]}
       >
-        <Text style={text.bodyMedium}>사이로 Pick 전체 보기</Text>
+        <Text style={text.bodyMedium}>여행 글 전체 보기</Text>
       </Pressable>
     </ScrollView>
   );

@@ -24,7 +24,8 @@ export default function Articles() {
 
   return (
     <BackHeader>
-      <ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.chips}>
+      <Text accessibilityRole="header" style={[text.title1, styles.title]}>{params.kind === 'editor' ? '에디터 글' : '여행 글'}</Text>
+      <ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={styles.chips}>
         {[ALL, ...CATEGORIES.map((c) => c.name)].map((name) => {
           const selected = name === category;
           return (
@@ -68,6 +69,7 @@ export default function Articles() {
 }
 
 const styles = StyleSheet.create({
+  title: { paddingHorizontal: GUTTER, paddingTop: 16 },
   chips: { gap: 8, paddingHorizontal: GUTTER, paddingVertical: 12 },
   chip: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: color.line, borderRadius: radius.full },
   chipOn: { borderColor: color.ink, backgroundColor: color.ink },
