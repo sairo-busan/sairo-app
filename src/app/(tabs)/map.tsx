@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { BackHandler, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useFocusEffect } from 'expo-router';
 import { Navigation, RotateCcw, X } from 'lucide-react-native';
@@ -15,6 +15,7 @@ import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { showToast, useToastSpace } from '@/components/Toast';
 import { VideoCard } from '@/components/VideoCard';
+import { VideoGrid } from '@/components/VideoGrid';
 import { useQuery } from '@/hooks/useQuery';
 import { getRegion, type PlaceDetail, type RegionVideo } from '@/lib/api';
 import { ALL } from '@/lib/categories';
@@ -184,10 +185,7 @@ export default function MapTab() {
   );
 }
 
-const GAP = 12;
-
 function Reels({ videos, full }: { videos: RegionVideo[]; full: boolean }) {
-  const width = (useWindowDimensions().width - GUTTER * 2 - GAP) / 2;
   if (videos.length === 0) {
     return (
       <ScrollView>
@@ -195,12 +193,13 @@ function Reels({ videos, full }: { videos: RegionVideo[]; full: boolean }) {
       </ScrollView>
     );
   }
-  const cards = videos.map((video) => <VideoCard key={video.videoId} video={video} where={whereOf(video)} width={full ? width : 140} height={full ? width : 148} />);
   return full ? (
-    <ScrollView key="full" contentContainerStyle={styles.grid}>{cards}</ScrollView>
+    <VideoGrid videos={videos} whereOf={whereOf} />
   ) : (
-    <ScrollView key="half">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>{cards}</ScrollView>
+    <ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        {videos.map((video) => <VideoCard key={video.videoId} video={video} where={whereOf(video)} width={140} height={148} />)}
+      </ScrollView>
     </ScrollView>
   );
 }
@@ -229,7 +228,6 @@ const styles = StyleSheet.create({
   me: { position: 'absolute', right: 16, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.line, borderRadius: radius.full, backgroundColor: color.page },
   title: { paddingHorizontal: GUTTER, paddingBottom: 12 },
   close: { position: 'absolute', top: 20, right: 8, zIndex: 1, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
-  row: { gap: GAP, paddingHorizontal: GUTTER, paddingBottom: 16 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 22, paddingHorizontal: GUTTER, paddingBottom: 88 },
+  row: { gap: 12, paddingHorizontal: GUTTER, paddingBottom: 16 },
   toMap: { position: 'absolute', left: 0, right: 0, bottom: 16, alignItems: 'center' },
 });
