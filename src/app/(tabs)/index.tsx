@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, CloudRain, Snowflake, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, CloudRain, LayoutGrid, Snowflake, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArticleCard } from '@/components/ArticleCard';
 import { ArticleRow } from '@/components/ArticleRow';
@@ -10,7 +10,7 @@ import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useQuery } from '@/hooks/useQuery';
 import { getHomeArticles, type ArticleListItem, type HomeArticles, type Weather } from '@/lib/api';
-import { CATEGORIES } from '@/lib/categories';
+import { ALL, CATEGORIES } from '@/lib/categories';
 import { currentWeather, joinMeta } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
@@ -76,6 +76,7 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
         {CATEGORIES.map(({ name, Icon }) => (
           <Category key={name} name={name} Icon={Icon} isNew={newCategories.includes(name)} onPress={() => router.navigate({ pathname: '/articles', params: { category: name } })} />
         ))}
+        <Category name={ALL} Icon={LayoutGrid} onPress={() => router.navigate('/articles')} />
       </View>
 
       {editors.length > 0 && (
