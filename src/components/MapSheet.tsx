@@ -14,6 +14,7 @@ export function MapSheet({ half, max, cover, full, onFull, head, children }: { h
   const drag = useSharedValue(0);
   const scrolled = useSharedValue(0);
   const usedByScroll = useSharedValue(0);
+  const fromTop = useSharedValue(true);
   const rest = useDerivedValue(() => withTiming(full ? max : half));
   const box = useAnimatedStyle(() => {
     const height = Math.min(max, Math.max(half, rest.get() - drag.get()));
@@ -24,15 +25,19 @@ export function MapSheet({ half, max, cover, full, onFull, head, children }: { h
   const pan = usePanGesture({
     activeOffsetY: [-8, 8],
     failOffsetX: [-12, 12],
+    onBegin: () => fromTop.set(scrolled.get() <= 0),
     onActivate: () => usedByScroll.set(0),
     onUpdate: (e) => {
       if (full && scrolled.get() > 0) usedByScroll.set(e.translationY);
       drag.set(e.translationY - usedByScroll.get());
     },
-    onFinalize: () => {
-      if (Math.abs(drag.get()) > 60) scheduleOnRN(onFull, drag.get() < 0);
-      drag.set(withTiming(0));
+    // 짧게 튕기면 이동 거리가 거의 0으로 온다. 그때는 속도로 정한다
+    onDeactivate: (e) => {
+      if (e.canceled) return;
+      const flick = fromTop.get() && Math.abs(e.velocityY) > 500;
+      if (flick || Math.abs(drag.get()) > 60) scheduleOnRN(onFull, (flick ? e.velocityY : drag.get()) < 0);
     },
+    onFinalize: () => drag.set(withTiming(0)),
   });
   return (
     <GestureDetector gesture={pan}>
