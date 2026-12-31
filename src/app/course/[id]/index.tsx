@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { DetailScreen } from '@/components/DetailScreen';
+import { MapButton } from '@/components/MapButton';
 import { MissingRow, PlaceRow } from '@/components/PlaceRow';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
@@ -9,6 +10,7 @@ import { TextButton } from '@/components/TextButton';
 import { reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
 import { courseSummary } from '@/lib/courses';
+import { toPins } from '@/lib/display';
 import { GUTTER, text } from '@/theme';
 
 export default function CourseScreen() {
@@ -31,6 +33,11 @@ export default function CourseScreen() {
   return (
     <DetailScreen
       right={rows.length > 0 && <TextButton label="편집" onPress={() => router.navigate({ pathname: '/course/[id]/edit', params: { id } })} />}
+      floating={
+        toPins(rows.map((row) => row.place ?? null)).length > 0 && (
+          <MapButton onPress={() => router.navigate({ pathname: '/course/[id]/map', params: { id } })} />
+        )
+      }
     >
       <View style={styles.head}>
         <Text accessibilityRole="header" style={text.title1}>{course.name}</Text>

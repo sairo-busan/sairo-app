@@ -15,7 +15,7 @@ createServer((req, res) => {
   };
   const image = (path) => path && url.origin + path;
   const byId = (id) => places.find((p) => p.id === id);
-  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [], placeType: p.placeType ?? null });
+  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [], placeType: p.placeType ?? null, mapX: p.mapX ?? null, mapY: p.mapY ?? null });
   const toItem = ({ kind, hero, blocks, placeIds, ...a }) => ({ authorId: null, ...a, coverImage: image(a.coverImage), placeCount: placeIds.length });
 
   if (/^\/[a-z]+\.jpg$/.test(url.pathname)) {
@@ -61,6 +61,21 @@ createServer((req, res) => {
     return send(200, (query.get('ids') ?? '').split(',').map(byId).filter(Boolean).map(toPlace));
   }
   const toVideo = ({ placeIds, ...v }) => ({ ...v, thumbnail: image(v.thumbnail) });
+  const [minLon, minLat, maxLon, maxLat] = (query.get('bbox') ?? '').split(',').map(Number);
+  const inBox = (p) => p?.mapX > minLon && p.mapX < maxLon && p.mapY > minLat && p.mapY < maxLat;
+  if (url.pathname === '/api/videos') {
+    const category = query.get('category');
+    return send(200, videos
+      .filter((v) => v.embeddable && (!category || v.category === category) && v.placeIds.some((id) => inBox(byId(id))))
+      .map((v) => ({ ...toVideo(v), places: v.placeIds.map(byId).filter(Boolean).map(toPlace) })));
+  }
+  // 서버에 아직 없는 API 다
+  if (url.pathname === '/api/places') {
+    const category = query.get('category');
+    const q = query.get('q');
+    if (q) return send(200, places.filter((p) => p.title.includes(q) || p.addr1?.split(' ')[1]?.includes(q)).map(toPlace));
+    return send(200, places.filter((p) => inBox(p) && (!category || category.split('·').includes(p.placeType) || category === p.placeType)).map(toPlace));
+  }
   const video = url.pathname.startsWith('/api/videos/') && videos.find((v) => v.videoId === url.pathname.slice('/api/videos/'.length));
   if (video) return send(200, { ...toVideo(video), places: video.placeIds.map(byId).filter(Boolean).map(toPlace) });
   // 서버에 아직 없는 API 다

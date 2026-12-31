@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Map } from 'lucide-react-native';
 import { AuthorRow } from '@/components/AuthorRow';
 import { ArticleTile } from '@/components/ArticleTile';
 import { DetailScreen } from '@/components/DetailScreen';
@@ -11,11 +12,12 @@ import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useQuery } from '@/hooks/useQuery';
 import type { Article, ArticleBlock, ArticleListItem, Author } from '@/lib/api';
-import { joinMeta, month, webUrl } from '@/lib/display';
+import { joinMeta, month, toPins, webUrl } from '@/lib/display';
 import { color, GUTTER, radius, text } from '@/theme';
 
 export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const query = useQuery<Article>(`/api/curations/${id}`);
   const authorId = query.status === 'ok' ? query.data.authorId : null;
   const authorQuery = useQuery<Author>(authorId ? `/api/authors/${authorId}` : null);
@@ -48,6 +50,16 @@ export default function ArticleScreen() {
         <Text accessibilityRole="header" style={text.title1}>{article.title}</Text>
         <AuthorRow name={article.author} author={author} publishedAt={article.publishedAt} />
       </View>
+      {toPins(article.places).length > 0 && (
+        <Pressable
+          onPress={() => router.navigate({ pathname: '/article/[id]/map', params: { id } })}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.map, pressed && { backgroundColor: color.surface }]}
+        >
+          <Map size={20} strokeWidth={1.7} color={color.ink} />
+          <Text style={[text.bodyMedium, { flexShrink: 1 }]}>{`장소 ${article.places.length}곳 지도에서 보기`}</Text>
+        </Pressable>
+      )}
       <View style={styles.body}>
         {article.blocks.map((block, i) => <Block key={i} block={block} />)}
       </View>
@@ -117,6 +129,7 @@ function Block({ block }: { block: ArticleBlock }) {
 
 const styles = StyleSheet.create({
   head: { gap: 8, marginHorizontal: GUTTER, paddingTop: 20, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
+  map: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: GUTTER, marginTop: 20, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: color.line, borderRadius: radius.lg },
   body: { gap: 16, paddingHorizontal: GUTTER, paddingTop: 20 },
   photo: { height: 220, borderRadius: radius.lg },
   gone: { padding: 12, borderRadius: radius.lg, backgroundColor: color.surface, color: color.subOnSurface },

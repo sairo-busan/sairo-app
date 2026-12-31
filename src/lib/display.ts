@@ -8,6 +8,12 @@ export const placeMeta = (place: { placeType: string | null; addr1: string | nul
 
 export const thumbnailOf = (place: Place) => place.firstImage ?? place.images[0] ?? null;
 
+/** 좌표가 있는 장소만 핀이 된다. 번호는 좌표 없는 장소도 세어 줄의 번호와 같다. 경도가 mapX 다 */
+export const toPins = (places: (Place | null)[]) =>
+  places.flatMap((place, i) =>
+    place?.mapX != null && place.mapY != null ? [{ id: place.contentId, latitude: place.mapY, longitude: place.mapX, order: i + 1 }] : [],
+  );
+
 /** 관광공사 사진 주소는 http 로 오는데 앱은 평문 통신을 막는다 */
 export const secureImageUrl = (url: string) => url.replace(/^http:\/\/tong\.visitkorea/, 'https://tong.visitkorea');
 

@@ -1,15 +1,15 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, Map } from 'lucide-react-native';
 import type { Place } from '@/lib/api';
-import { placeMeta } from '@/lib/display';
+import { placeMeta, toPins } from '@/lib/display';
 import { color, radius, text } from '@/theme';
 import { SaveButton } from './SaveButton';
 import { Text } from './Text';
 import { Thumb } from './Thumb';
 
 /**
- * 누르면 장소 상세, 북마크는 저장만 한다. 글 안에서는 테두리 카드로, 코스에서는 order 를 받아 순번과 함께 그린다.
+ * 누르면 장소 상세, 북마크는 저장만 한다. 글 안에서는 지도 버튼이 있는 테두리 카드로, 코스에서는 order 를 받아 순번과 함께 그린다.
  * 영상에서 onBack 을 받으면 보고 있던 장소라 새로 열지 않고 돌아간다
  */
 export function PlaceRow({ place, card, order, inVideo, onBack }: { place: Place; card?: boolean; order?: number; inVideo?: boolean; onBack?: () => void }) {
@@ -33,6 +33,16 @@ export function PlaceRow({ place, card, order, inVideo, onBack }: { place: Place
           {meta !== '' && <Text style={text.labelSm}>{meta}</Text>}
         </View>
       </Pressable>
+      {card && toPins([place]).length > 0 && (
+        <Pressable
+          onPress={() => router.navigate({ pathname: '/place/[id]/map', params: { id: place.contentId } })}
+          accessibilityRole="button"
+          accessibilityLabel={`${place.title} 지도에서 보기`}
+          style={({ pressed }) => [styles.map, pressed && { backgroundColor: color.surface }]}
+        >
+          <Map size={24} strokeWidth={1.7} color={color.ink} />
+        </Pressable>
+      )}
       <SaveButton id={place.contentId} name={place.title} />
     </View>
   );
@@ -59,6 +69,7 @@ function Order({ value }: { value: number }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  map: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   card: { padding: 8, borderWidth: 1, borderColor: color.line, borderRadius: radius.lg },
   link: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 4, borderRadius: radius.md },
   name: { flexDirection: 'row', alignItems: 'center', gap: 2 },

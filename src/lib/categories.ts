@@ -1,5 +1,7 @@
 import { Bath, Beer, Coffee, Landmark, ShoppingBag, Store, Telescope, Utensils, Waves } from 'lucide-react-native';
 
+export const ALL = '전체';
+
 /** 이름은 글의 category 값과 같아야 한다 */
 export const CATEGORIES = [
   { name: '시장', Icon: Store },

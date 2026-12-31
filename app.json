@@ -36,7 +36,12 @@
           }
         }
       ],
+      [
+        "expo-build-properties",
+        { "android": { "extraMavenRepos": ["https://devrepo.kakao.com/nexus/repository/kakaomap-releases/"] } }
+      ],
       "expo-image",
+      ["expo-location", { "locationWhenInUsePermission": "지도에서 지금 있는 곳 주변의 장소와 릴스를 보여줄 때 써요." }],
       "expo-sqlite"
     ],
     "experiments": { "typedRoutes": true, "reactCompiler": true }
