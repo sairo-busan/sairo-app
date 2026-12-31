@@ -12,14 +12,14 @@ export function StateView({
 }: {
   Icon?: LucideIcon;
   title: string;
-  body: string;
+  body?: string;
   action?: { label: string; onPress: () => void };
 }) {
   return (
     <View style={styles.box}>
       {Icon && <Icon size={36} strokeWidth={1.5} color={color.sub} />}
       <Text accessibilityRole="header" style={[text.title3, styles.center]}>{title}</Text>
-      <Text style={[text.body, styles.center, { color: color.sub }]}>{body}</Text>
+      {body && <Text style={[text.body, styles.center, { color: color.sub }]}>{body}</Text>}
       {action && (
         <Pressable
           onPress={action.onPress}

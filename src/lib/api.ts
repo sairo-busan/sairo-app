@@ -1,4 +1,4 @@
-/** cultural-fit-busan PR #72 · #73 · #79 · #83 응답 중 화면이 쓰는 칸만 적는다 */
+/** 서버 응답 중 화면이 쓰는 칸만 적는다 */
 
 /** GET /api/places/by-ids 의 한 줄. 글 상세의 장소도 같은 모양이다 */
 export type Place = {
@@ -7,6 +7,7 @@ export type Place = {
   addr1: string | null;
   firstImage: string | null;
   images: string[];
+  placeType: string | null;
 };
 
 /** GET /api/curations */
@@ -36,6 +37,29 @@ export type Article = Omit<ArticleListItem, 'placeCount'> & {
   places: Place[];
 };
 
+/** GET /api/videos/[id]. duration 은 ISO 8601 (`PT3M24S`) */
+export type Video = {
+  videoId: string;
+  title: string;
+  channelTitle: string;
+  thumbnail: string | null;
+  duration: string;
+  isShort: boolean;
+  embeddable: boolean;
+};
+
+export type VideoDetail = Video & { places: Place[] };
+
+/** GET /api/authors/[id]. 샘플 서버에만 있다. articles 는 고친 날 순이다 */
+export type Author = {
+  id: string;
+  name: string;
+  image: string | null;
+  activity: string | null;
+  bio: string | null;
+  articles: ArticleListItem[];
+};
+
 /** GET /api/place/[id] */
 export type PlaceDetail = {
   contentId: string;
@@ -45,6 +69,8 @@ export type PlaceDetail = {
   mapY: number | null;
   images: string[];
   descKo: string | null;
+  placeType: string | null;
+  tipsKo: { route: string | null; photo: string | null; caution: string | null };
 };
 
 export class NotFoundError extends Error {}

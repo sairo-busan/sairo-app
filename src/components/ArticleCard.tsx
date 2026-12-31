@@ -15,7 +15,7 @@ export function ArticleCard({ article, width }: { article: ArticleListItem; widt
   const byline = joinMeta(article.author, width ? null : monthDay(article.updatedAt));
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/article/[id]', params: { id: article.id } })}
+      onPress={() => router.navigate({ pathname: '/article/[id]', params: { id: article.id } })}
       accessibilityRole="button"
       style={({ pressed }) => [styles.card, { width }, article.coverImage && styles.withPhoto, pressed && { opacity: 0.8 }]}
     >

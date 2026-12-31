@@ -41,3 +41,26 @@ export function courseSummary({ days }: Course): string {
   const places = `장소 ${days.flat().length}곳`;
   return days.length > 1 ? `${days.length}일 · ${places}` : places;
 }
+
+/** 편집 화면의 한 줄씩. null 은 일차 제목이고 첫 줄은 늘 1일차 제목이다 */
+export type Row = string | null;
+
+export const toRows = (days: string[][]): Row[] => days.flatMap((day) => [null, ...day]);
+
+/** 장소가 다 빠진 일차는 지운다. 장소가 하나도 없으면 빈 하루를 남긴다 */
+export function toDays(rows: Row[]): string[][] {
+  const days: string[][] = [];
+  for (const row of rows) {
+    if (row === null) days.push([]);
+    else days.at(-1)?.push(row);
+  }
+  const filled = days.filter((day) => day.length > 0);
+  return filled.length > 0 ? filled : [[]];
+}
+
+/** 1일차 제목 위로는 올라가지 않는다 */
+export function moveRow(rows: Row[], from: number, to: number): Row[] {
+  const next = rows.filter((_, i) => i !== from);
+  next.splice(Math.max(1, Math.min(to, rows.length - 1)), 0, rows[from]);
+  return next;
+}

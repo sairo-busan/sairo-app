@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, CloudRain, LayoutGrid, Snowflake, Sun, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, CloudRain, Snowflake, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArticleCard } from '@/components/ArticleCard';
 import { ArticleRow } from '@/components/ArticleRow';
@@ -43,17 +43,17 @@ export default function Home() {
   );
 }
 
-const SKY_ICON = { clear: Sun, rain: CloudRain, snow: Snowflake };
+const FALLING = { rain: { Icon: CloudRain, name: '비' }, snow: { Icon: Snowflake, name: '눈' } };
 
 function WeatherNow() {
   const query = useQuery<Weather>('/api/weather');
   const now = query.status === 'ok' ? currentWeather(query.data.items) : null;
   if (!now) return null;
-  const Icon = SKY_ICON[now.sky];
+  const falling = now.falling && FALLING[now.falling];
   return (
-    <View accessible accessibilityLabel={`부산 ${now.temperature}도`} style={styles.weather}>
+    <View accessible accessibilityLabel={[`부산 ${now.temperature}도`, falling?.name].filter(Boolean).join(', ')} style={styles.weather}>
       <Text style={text.label}>부산</Text>
-      <Icon size={16} strokeWidth={1.7} color={color.ink} />
+      {falling && <falling.Icon size={16} strokeWidth={1.7} color={color.ink} />}
       <Text style={text.label}>{`${now.temperature}°`}</Text>
     </View>
   );
@@ -74,23 +74,13 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
       <Text accessibilityRole="header" style={[text.title3, styles.gutter]}>주제별 여행 글</Text>
       <View style={styles.grid}>
         {CATEGORIES.map(({ name, Icon }) => (
-          <Category key={name} name={name} Icon={Icon} isNew={newCategories.includes(name)} onPress={() => router.push({ pathname: '/articles', params: { category: name } })} />
+          <Category key={name} name={name} Icon={Icon} isNew={newCategories.includes(name)} onPress={() => router.navigate({ pathname: '/articles', params: { category: name } })} />
         ))}
-        <Category name="전체" Icon={LayoutGrid} onPress={() => router.push('/articles')} />
       </View>
 
       {editors.length > 0 && (
         <View style={styles.editors}>
-          <Pressable
-            onPress={() => router.push({ pathname: '/articles', params: { kind: 'editor' } })}
-            accessibilityRole="button"
-            accessibilityLabel={`에디터 글 전체 ${editors.length}개`}
-            style={({ pressed }) => [styles.editorTitle, pressed && { backgroundColor: color.surface }]}
-          >
-            <Text style={text.title3}>에디터 글</Text>
-            <Text style={text.labelSm}>{`전체 ${editors.length}`}</Text>
-            <ChevronRight size={20} strokeWidth={1.7} color={color.ink} />
-          </Pressable>
+          <Text accessibilityRole="header" style={text.title3}>에디터 글</Text>
           {editors.slice(0, EDITOR_ROWS).map((article) => (
             <ArticleRow
               key={article.id}
@@ -99,11 +89,19 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
               meta={joinMeta(article.author, article.placeCount > 0 ? `장소 ${article.placeCount}곳` : null)}
             />
           ))}
+          <Pressable
+            onPress={() => router.navigate({ pathname: '/articles', params: { kind: 'editor' } })}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.moreEditors, pressed && { backgroundColor: color.surface }]}
+          >
+            <Text style={text.label}>에디터 글 더 보기</Text>
+            <ChevronRight size={18} strokeWidth={1.7} color={color.ink} />
+          </Pressable>
         </View>
       )}
 
       <Pressable
-        onPress={() => router.push('/articles')}
+        onPress={() => router.navigate('/articles')}
         accessibilityRole="button"
         style={({ pressed }) => [styles.all, pressed && { backgroundColor: color.surface }]}
       >
@@ -187,10 +185,10 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', top: -4, right: -4, width: 18, height: 18, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: color.badge },
   badgeText: { ...text.caption, fontSize: 10, lineHeight: 14, fontWeight: '700', color: color.page },
   editors: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 32 },
-  editorTitle: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderRadius: radius.md },
+  moreEditors: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48, borderRadius: radius.md },
   all: {
     minHeight: 48,
-    marginTop: 16,
+    marginTop: 8,
     marginHorizontal: GUTTER,
     paddingHorizontal: 20,
     paddingVertical: 12,

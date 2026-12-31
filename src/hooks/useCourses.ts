@@ -14,7 +14,7 @@ export function reloadCourses() {
   if (!courses.load()) showToast('불러오지 못했어요');
 }
 
-const viewCourse = (id: string) => ({ label: '코스 보기', onPress: () => router.push({ pathname: '/course/[id]', params: { id } }) });
+const viewCourse = (id: string) => ({ label: '코스 보기', onPress: () => router.navigate({ pathname: '/course/[id]', params: { id } }) });
 
 function save(change: (current: Course[]) => Course[], id: string, done: string) {
   try {
@@ -29,6 +29,17 @@ function save(change: (current: Course[]) => Course[], id: string, done: string)
 export function addToCourse(course: Course, placeId: string) {
   if (hasPlace(course, placeId)) showToast(`이미 ${course.name}에 담겨 있어요`, viewCourse(course.id));
   else save((current) => withPlace(current, course.id, placeId), course.id, `${course.name}에 담았어요`);
+}
+
+/** 저장했으면 true */
+export function setCourseDays(id: string, days: string[][]): boolean {
+  try {
+    courses.update((current) => current.map((course) => (course.id === id ? { ...course, days } : course)));
+    return true;
+  } catch {
+    showToast('기기에 저장하지 못했어요. 다시 눌러 주세요');
+    return false;
+  }
 }
 
 export function createCourse(name: string, placeId?: string) {

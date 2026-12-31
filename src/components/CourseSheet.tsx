@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { Plus, X } from 'lucide-react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Plus } from 'lucide-react-native';
 import { addToCourse, createCourse, reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
 import { courseSummary, type Course } from '@/lib/courses';
 import { thumbnailOf } from '@/lib/display';
 import { createStore, useStore } from '@/lib/store';
 import { color, GUTTER, radius, text } from '@/theme';
+import { Sheet, SheetTitle } from './Sheet';
 import { LoadError } from './StateView';
 import { hideToast } from './Toast';
 import { Text } from './Text';
@@ -26,19 +26,12 @@ const close = () => store.set(null);
 /** 어느 화면에서든 openCourseSheet 로 연다 */
 export function CourseSheet() {
   const sheet = useStore(store);
-  const { top, bottom } = useSafeAreaInsets();
   if (!sheet) return null;
   const { placeId, creating } = sheet;
   return (
-    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={placeId && creating ? () => store.set({ placeId, creating: false }) : close}>
-      <KeyboardAvoidingView behavior="padding" style={[styles.screen, { paddingTop: top + 16 }]}>
-        <Pressable accessibilityLabel="닫기" accessibilityRole="button" onPress={close} style={[StyleSheet.absoluteFill, styles.dim]} />
-        <View style={[styles.sheet, { paddingBottom: bottom + 16 }]}>
-          <View style={styles.handle} />
-          {placeId && !creating ? <CourseList placeId={placeId} /> : <NewCourse placeId={placeId} />}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    <Sheet onClose={close} onBack={placeId && creating ? () => store.set({ placeId, creating: false }) : close}>
+      {placeId && !creating ? <CourseList placeId={placeId} /> : <NewCourse placeId={placeId} />}
+    </Sheet>
   );
 }
 
@@ -49,7 +42,7 @@ function CourseList({ placeId }: { placeId: string }) {
   const coverOf = (course: Course) => course.days.flat().map((id) => places.get(id)).find((place) => place && thumbnailOf(place));
   return (
     <>
-      <Title>어느 코스에 담을까요?</Title>
+      <SheetTitle onClose={close}>어느 코스에 담을까요?</SheetTitle>
       {!courses && <LoadError device onRetry={reloadCourses} />}
       {courses && <ScrollView style={{ flexGrow: 0 }}>
         {courses.map((course) => (
@@ -84,22 +77,6 @@ function CourseList({ placeId }: { placeId: string }) {
   );
 }
 
-function Title({ children }: { children: string }) {
-  return (
-    <View style={styles.head}>
-      <Text accessibilityRole="header" style={[text.title3, { flex: 1 }]}>{children}</Text>
-      <Pressable
-        onPress={close}
-        accessibilityRole="button"
-        accessibilityLabel="닫기"
-        style={({ pressed }) => [styles.close, pressed && { backgroundColor: color.surface }]}
-      >
-        <X size={20} strokeWidth={1.7} color={color.ink} />
-      </Pressable>
-    </View>
-  );
-}
-
 function NewCourse({ placeId }: { placeId?: string }) {
   const [name, setName] = useState('');
   const [empty, setEmpty] = useState(false);
@@ -110,7 +87,7 @@ function NewCourse({ placeId }: { placeId?: string }) {
   };
   return (
     <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled">
-      <Title>새 코스 만들기</Title>
+      <SheetTitle onClose={close}>새 코스 만들기</SheetTitle>
       <View style={styles.form}>
         <TextInput
           autoFocus
@@ -144,12 +121,6 @@ function NewCourse({ placeId }: { placeId?: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, justifyContent: 'flex-end' },
-  dim: { backgroundColor: 'rgba(0,0,0,0.45)' },
-  sheet: { flexShrink: 1, borderTopLeftRadius: radius.xl2, borderTopRightRadius: radius.xl2, backgroundColor: color.page },
-  handle: { alignSelf: 'center', width: 36, height: 4, marginVertical: 10, borderRadius: radius.full, backgroundColor: color.line },
-  head: { flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: GUTTER - 14 },
-  close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, paddingVertical: 10 },
   thumb: { width: 48, height: 48, borderRadius: radius.md },
   plus: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.surface },

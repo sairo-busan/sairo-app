@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
 const dir = new URL('./sample/', import.meta.url);
-const { places, articles, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
+const { places, authors, articles, videos, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
 const port = Number(process.env.PORT ?? 4010);
 
 createServer((req, res) => {
@@ -15,7 +15,7 @@ createServer((req, res) => {
   };
   const image = (path) => path && url.origin + path;
   const byId = (id) => places.find((p) => p.id === id);
-  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [] });
+  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [], placeType: p.placeType ?? null });
   const toItem = ({ kind, hero, blocks, placeIds, ...a }) => ({ authorId: null, ...a, coverImage: image(a.coverImage), placeCount: placeIds.length });
 
   if (/^\/[a-z]+\.jpg$/.test(url.pathname)) {
@@ -51,14 +51,32 @@ createServer((req, res) => {
       places: article.placeIds.map(byId).filter(Boolean).map(toPlace),
     });
   }
+  // 서버에 아직 없는 API 다. 응답 모양은 화면에 맞춰 정했다
+  const author = url.pathname.startsWith('/api/authors/') && authors.find((a) => a.id === url.pathname.slice('/api/authors/'.length));
+  if (author) {
+    const written = articles.filter((a) => a.authorId === author.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return send(200, { ...author, articles: written.map(toItem) });
+  }
   if (url.pathname === '/api/places/by-ids') {
     return send(200, (query.get('ids') ?? '').split(',').map(byId).filter(Boolean).map(toPlace));
   }
+  const toVideo = ({ placeIds, ...v }) => ({ ...v, thumbnail: image(v.thumbnail) });
+  const video = url.pathname.startsWith('/api/videos/') && videos.find((v) => v.videoId === url.pathname.slice('/api/videos/'.length));
+  if (video) return send(200, { ...toVideo(video), places: video.placeIds.map(byId).filter(Boolean).map(toPlace) });
+  // 서버에 아직 없는 API 다
+  const inPlace = url.pathname.match(/^\/api\/place\/([^/]+)\/articles$/);
+  if (inPlace) {
+    const id = decodeURIComponent(inPlace[1]);
+    return send(200, articles.filter((a) => a.placeIds.includes(id)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(toItem));
+  }
+  const filmed = url.pathname.match(/^\/api\/place\/([^/]+)\/videos$/);
+  if (filmed) return send(200, videos.filter((v) => v.placeIds.includes(decodeURIComponent(filmed[1]))).map(toVideo));
   const place = url.pathname.startsWith('/api/place/') && byId(decodeURIComponent(url.pathname.slice('/api/place/'.length)));
   if (place) {
     return send(200, {
       contentId: place.id, nameKo: place.title, addr1: place.addr1, mapX: place.mapX ?? null, mapY: place.mapY ?? null,
       images: place.image ? [image(place.image)] : [], descKo: place.desc,
+      placeType: place.placeType ?? null, tipsKo: { route: place.tips?.[0] ?? null, photo: place.tips?.[1] ?? null, caution: place.tips?.[2] ?? null },
     });
   }
   send(404, { error: '찾을 수 없습니다' });
