@@ -15,8 +15,8 @@ import { Skeleton } from './Skeleton';
 import { LoadError, StateView } from './StateView';
 import { Text } from './Text';
 import { showToast, useToastSpace } from './Toast';
-import { VideoCard } from './VideoCard';
-import { VideoGrid } from './VideoGrid';
+import { VideoCard, VideoCardSkeleton } from './VideoCard';
+import { VideoGrid, VideoGridSkeleton } from './VideoGrid';
 import { useQuery } from '@/hooks/useQuery';
 import { getRegion, type Place, type PlaceDetail, type RegionVideo } from '@/lib/api';
 import { ALL } from '@/lib/categories';
@@ -26,6 +26,9 @@ import { color, GUTTER, radius, TABBAR_HEIGHT, text } from '@/theme';
 
 /** 지도의 범위를 알 수 없을 때 찾을 범위. 부산 전체다 */
 const BUSAN_BOX = '128.74,34.98,129.32,35.40';
+
+/** 반쯤 올라온 창의 가로 줄에 놓는 릴스 카드 */
+const CARD = { width: 140, height: 148 };
 
 /** 실내에서는 위치가 끝내 오지 않을 수 있다 */
 const giveUp = () => new Promise<never>((_, reject) => setTimeout(() => reject(new Error('위치 시간 초과')), 10_000));
@@ -231,7 +234,7 @@ export function MapScreen({ start }: { start?: Place }) {
             <SelectedPlace key={selected} id={selected} />
           ) : (
             <>
-              {query.status === 'loading' && <Skeleton bars={[{ height: 150 }, { height: 20, width: '60%' }]} />}
+              {query.status === 'loading' && (full ? <VideoGridSkeleton /> : <ReelsRowSkeleton />)}
               {(query.status === 'error' || query.status === 'notFound') && <SheetScroll><LoadError onRetry={query.retry} /></SheetScroll>}
               {query.status === 'ok' && <Reels videos={query.data.videos} full={full} />}
             </>
@@ -260,9 +263,17 @@ function Reels({ videos, full }: { videos: RegionVideo[]; full: boolean }) {
   ) : (
     <SheetScroll>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {videos.map((video) => <VideoCard key={video.videoId} video={video} where={whereOf(video)} width={140} height={148} />)}
+        {videos.map((video) => <VideoCard key={video.videoId} video={video} where={whereOf(video)} width={CARD.width} height={CARD.height} />)}
       </ScrollView>
     </SheetScroll>
+  );
+}
+
+function ReelsRowSkeleton() {
+  return (
+    <View accessible accessibilityLabel="불러오고 있어요" style={styles.row}>
+      {[0, 1, 2, 3].map((i) => <VideoCardSkeleton key={i} width={CARD.width} height={CARD.height} />)}
+    </View>
   );
 }
 
@@ -292,6 +303,6 @@ const styles = StyleSheet.create({
   back: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.line, borderRadius: radius.full, backgroundColor: color.page },
   title: { paddingHorizontal: GUTTER, paddingBottom: 12 },
   close: { position: 'absolute', top: 20, right: 8, zIndex: 1, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
-  row: { gap: 12, paddingHorizontal: GUTTER, paddingBottom: 16 },
+  row: { flexDirection: 'row', gap: 12, paddingHorizontal: GUTTER, paddingBottom: 16 },
   toMap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
 });

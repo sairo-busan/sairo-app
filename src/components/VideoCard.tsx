@@ -38,7 +38,21 @@ export function VideoCard({ video, from, where, width, height }: { video: Video;
   );
 }
 
+/** 불러오는 동안 VideoCard 자리에 두는 회색 면. 글자 크기를 키워도 줄 높이가 같게 빈 글자로 자리를 잡는다 */
+export function VideoCardSkeleton({ width, height }: { width: number; height: number }) {
+  const big = useWindowDimensions().fontScale > 1.3;
+  return (
+    <View style={{ width, gap: 4 }}>
+      <View style={[styles.blank, styles.thumb, { height }]} />
+      <Text style={[text.caption, styles.blank, { width: big ? '100%' : '60%' }]}>{big ? ' \n ' : ' '}</Text>
+      <Text style={[text.label, styles.blank]}>{big ? ' \n \n ' : ' \n '}</Text>
+      <Text style={[text.caption, styles.blank, { width: '40%' }]}>{' '}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  blank: { borderRadius: radius.md, backgroundColor: color.surface },
   thumb: { marginBottom: 4, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: radius.lg },
   play: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: 'rgba(16,19,24,0.6)' },
   time: { position: 'absolute', right: 6, bottom: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.full, backgroundColor: 'rgba(16,19,24,0.7)' },
