@@ -13,8 +13,8 @@
     { "id": "sample:beomeosa", "title": "범어사", "placeType": "문화·역사", "tips": [null, null, "법당 안에서는 사진을 찍지 않아요"], "addr1": "부산광역시 금정구 범어사로 250", "mapX": 129.0682, "mapY": 35.2839, "image": "/temple.jpg", "desc": "금정산 자락의 오래된 절이에요." }
   ],
   "authors": [
-    { "id": "sample-walker", "name": "@샘플산책자", "image": null, "activity": "부산 12년차", "bio": "시장과 골목을 천천히 걸으며 글을 써요." },
-    { "id": "sample-local", "name": "@샘플토박이", "image": null, "activity": null, "bio": null }
+    { "id": "sample-walker", "name": "샘플산책자", "image": null, "activity": "부산 12년차", "bio": "시장과 골목을 천천히 걸으며 글을 써요." },
+    { "id": "sample-local", "name": "샘플토박이", "image": null, "activity": null, "bio": null }
   ],
   "videos": [
     { "videoId": "M7lc1UVf-VE", "title": "[샘플] 깡통시장 입구부터 끝까지", "channelTitle": "샘플 채널", "thumbnail": "/market.jpg", "duration": "PT48S", "isShort": true, "embeddable": true, "category": "시장", "placeIds": ["sample:bupyeong", "sample:jokbal", "sample:gukje"] },
@@ -50,7 +50,7 @@
       "id": "sample-market-local", "kind": "user", "hero": true,
       "title": "남포동 시장 골목, 현지인처럼 먹는 법",
       "summary": "큰길보다 한 블록 안쪽부터 걸어요",
-      "coverImage": "/market.jpg", "category": "시장", "author": "@샘플산책자", "authorId": "sample-walker",
+      "coverImage": "/market.jpg", "category": "시장", "author": "샘플산책자", "authorId": "sample-walker",
       "publishedAt": "2026-11-24T03:00:00.000Z", "updatedAt": "2026-12-22T03:00:00.000Z",
       "tags": ["남포동", "시장", "아침"], "areaNames": ["남포동"],
       "placeIds": ["sample:gukje", "sample:bupyeong", "sample:jokbal"],
@@ -68,7 +68,7 @@
     {
       "id": "sample-yeongdo-cafe", "kind": "user", "hero": true,
       "title": "영도 바다 보이는 카페 고르기", "summary": "창가 자리 잡는 시간까지",
-      "coverImage": "/cafe.jpg", "category": "카페", "author": "@샘플토박이", "authorId": "sample-local",
+      "coverImage": "/cafe.jpg", "category": "카페", "author": "샘플토박이", "authorId": "sample-local",
       "publishedAt": "2026-12-10T03:00:00.000Z", "updatedAt": "2026-12-10T03:00:00.000Z",
       "tags": ["영도", "카페"], "areaNames": ["영선동"], "placeIds": ["sample:huinyeoul"],
       "blocks": [
@@ -123,7 +123,7 @@
     {
       "id": "sample-night-view", "kind": "user", "hero": false,
       "title": "해 질 녘 광안리 걷기", "summary": "노을 시간에 맞춰 걷는 5km",
-      "coverImage": "/night.jpg", "category": "전망·야경", "author": "@샘플산책자", "authorId": "sample-walker",
+      "coverImage": "/night.jpg", "category": "전망·야경", "author": "샘플산책자", "authorId": "sample-walker",
       "publishedAt": "2026-10-03T03:00:00.000Z", "updatedAt": "2026-12-03T03:00:00.000Z",
       "tags": ["야경"], "areaNames": ["광안동"], "placeIds": ["sample:gwangalli"],
       "blocks": [
@@ -134,7 +134,7 @@
     {
       "id": "sample-huinyeoul-walk", "kind": "user", "hero": false,
       "title": "흰여울 골목 아침 산책", "summary": "계단을 오르기 전에 바다부터 봐요",
-      "coverImage": "/amisan.jpg", "category": "전망·야경", "author": "@샘플산책자", "authorId": "sample-walker",
+      "coverImage": "/amisan.jpg", "category": "전망·야경", "author": "샘플산책자", "authorId": "sample-walker",
       "publishedAt": "2026-10-20T03:00:00.000Z", "updatedAt": "2026-10-20T03:00:00.000Z",
       "tags": [], "areaNames": ["영선동"], "placeIds": ["sample:huinyeoul"],
       "blocks": [{ "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요." }, { "type": "place", "placeId": "sample:huinyeoul" }]
@@ -142,7 +142,7 @@
     {
       "id": "sample-jokbal-lunch", "kind": "user", "hero": false,
       "title": "부평족발골목에서 둘이 먹는 점심 메뉴 고르기", "summary": "작은 접시로도 충분해요",
-      "coverImage": null, "category": "맛집", "author": "@샘플산책자", "authorId": "sample-walker",
+      "coverImage": null, "category": "맛집", "author": "샘플산책자", "authorId": "sample-walker",
       "publishedAt": "2026-09-14T03:00:00.000Z", "updatedAt": "2026-09-14T03:00:00.000Z",
       "tags": ["점심"], "areaNames": ["부평동"], "placeIds": ["sample:jokbal", "sample:bupyeong"],
       "blocks": [{ "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요." }, { "type": "place", "placeId": "sample:jokbal" }]
