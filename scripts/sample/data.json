@@ -1,0 +1,27 @@
+{
+  "places": [
+    { "id": "sample:amisan", "title": "아미산전망대", "addr1": "부산광역시 사하구 다대낙조2길 77", "image": "/amisan.jpg", "desc": "낙동강이 바다와 만나는 모래섬을 내려다보는 전망대예요." },
+    { "id": "sample:dadaepo", "title": "다대포해수욕장", "addr1": "부산광역시 사하구 몰운대1길 14", "image": "/dadaepo.jpg", "desc": null },
+    { "id": "sample:molundae", "title": "몰운대", "addr1": "부산광역시 사하구 다대동", "image": null, "desc": null }
+  ],
+  "article": {
+    "id": "sample-dadaepo-evening",
+    "title": "[샘플] 다대포에서 해 지는 걸 보는 순서",
+    "summary": "전망대에서 시작해 바닷가로 내려와요",
+    "coverImage": "/dadaepo.jpg",
+    "category": "바다",
+    "author": "샘플 에디터",
+    "publishedAt": "2026-12-20T03:00:00.000Z",
+    "updatedAt": "2026-12-20T03:00:00.000Z",
+    "tags": ["노을"],
+    "areaNames": ["다대동"],
+    "placeIds": ["sample:amisan", "sample:dadaepo", "sample:molundae"],
+    "blocks": [
+      { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 높은 곳에서 먼저 바다를 보고, 해가 낮아지면 물가로 내려오는 순서로 걸어요." },
+      { "type": "place", "placeId": "sample:amisan" },
+      { "type": "p", "text": "전망대에서 내려오면 바로 모래사장이에요. 물이 얕게 깔리는 시간에는 하늘이 그대로 비쳐요." },
+      { "type": "image", "url": "/dadaepo.jpg", "caption": "그림으로 대신한 샘플 이미지예요" },
+      { "type": "place", "placeId": "sample:dadaepo" }
+    ]
+  }
+}
