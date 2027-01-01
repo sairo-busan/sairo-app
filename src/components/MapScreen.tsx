@@ -234,7 +234,7 @@ export function MapScreen({ start }: { start?: Place }) {
             <SelectedPlace key={selected} id={selected} />
           ) : (
             <>
-              {query.status === 'loading' && (full ? <VideoGridSkeleton /> : <ReelsRowSkeleton />)}
+              {query.status === 'loading' && (full ? <VideoGridSkeleton where /> : <ReelsRowSkeleton />)}
               {(query.status === 'error' || query.status === 'notFound') && <SheetScroll><LoadError onRetry={query.retry} /></SheetScroll>}
               {query.status === 'ok' && <Reels videos={query.data.videos} full={full} />}
             </>
@@ -272,7 +272,7 @@ function Reels({ videos, full }: { videos: RegionVideo[]; full: boolean }) {
 function ReelsRowSkeleton() {
   return (
     <View accessible accessibilityLabel="불러오고 있어요" style={styles.row}>
-      {[0, 1, 2, 3].map((i) => <VideoCardSkeleton key={i} width={CARD.width} height={CARD.height} />)}
+      {[0, 1, 2, 3].map((i) => <VideoCardSkeleton key={i} where width={CARD.width} height={CARD.height} />)}
     </View>
   );
 }

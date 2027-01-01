@@ -38,13 +38,13 @@ export function VideoCard({ video, from, where, width, height }: { video: Video;
   );
 }
 
-/** 불러오는 동안 VideoCard 자리에 두는 회색 면. 글자 크기를 키워도 줄 높이가 같게 빈 글자로 자리를 잡는다 */
-export function VideoCardSkeleton({ width, height }: { width: number; height: number }) {
+/** 불러오는 동안 VideoCard 자리에 두는 회색 면. 글자 크기를 키워도 줄 높이가 같게 빈 글자로 자리를 잡는다. where 는 장소 이름 줄을 둘지 여부다 */
+export function VideoCardSkeleton({ where, width, height }: { where?: boolean; width: number; height: number }) {
   const big = useWindowDimensions().fontScale > 1.3;
   return (
     <View style={{ width, gap: 4 }}>
       <View style={[styles.blank, styles.thumb, { height }]} />
-      <Text style={[text.caption, styles.blank, { width: big ? '100%' : '60%' }]}>{big ? ' \n ' : ' '}</Text>
+      {where && <Text style={[text.caption, styles.blank, { width: big ? '100%' : '60%' }]}>{big ? ' \n ' : ' '}</Text>}
       <Text style={[text.label, styles.blank]}>{big ? ' \n \n ' : ' \n '}</Text>
       <Text style={[text.caption, styles.blank, { width: '40%' }]}>{' '}</Text>
     </View>

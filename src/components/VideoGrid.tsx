@@ -18,11 +18,11 @@ export function VideoGrid<T extends Video>({ videos, from, whereOf, Scroll = Scr
   );
 }
 
-export function VideoGridSkeleton() {
+export function VideoGridSkeleton({ where }: { where?: boolean }) {
   const width = useCardWidth();
   return (
     <View accessible accessibilityLabel="불러오고 있어요" style={styles.grid}>
-      {[0, 1, 2, 3, 4, 5].map((i) => <VideoCardSkeleton key={i} width={width} height={width} />)}
+      {[0, 1, 2, 3, 4, 5].map((i) => <VideoCardSkeleton key={i} where={where} width={width} height={width} />)}
     </View>
   );
 }
