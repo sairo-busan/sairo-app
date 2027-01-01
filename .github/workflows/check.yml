@@ -9,8 +9,6 @@ permissions:
 
 jobs:
   check:
-    # edited는 제목·본문 수정에도 발생한다. 기준 브랜치가 바뀐 경우만 실행한다.
-    if: github.event.action != 'edited' || github.event.changes.base
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
