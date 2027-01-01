@@ -1,30 +1,23 @@
-import { router } from 'expo-router';
 import Storage from 'expo-sqlite/kv-store';
+import { openCourseSheet } from '@/components/CourseSheet';
 import { hideToast, showToast } from '@/components/Toast';
 import { withObjectParticle } from '@/lib/display';
-import { parseSaved, withSaved, type SavedPlace } from '@/lib/saved';
-import { createStore, useStore } from '@/lib/store';
+import { persisted } from '@/lib/persisted';
+import { parseSaved, withSaved } from '@/lib/saved';
+import { useStore } from '@/lib/store';
 
-const KEY = 'saved_places';
+const saved = persisted(Storage, 'saved_places', parseSaved);
 
-function readInitial(): SavedPlace[] {
-  try {
-    return parseSaved(Storage.getItemSync(KEY));
-  } catch {
-    return [];
-  }
+/** null 이면 기기에서 읽지 못한 것이다 */
+export const useSaved = () => useStore(saved.store);
+
+export function reloadSaved() {
+  if (!saved.load()) showToast('불러오지 못했어요');
 }
 
-const store = createStore(readInitial());
-
-export const useSaved = () => useStore(store);
-
-/** 기기에 쓴 뒤에만 화면 상태를 바꾼다. 다시 읽고 쓰므로 처음 읽기에 실패했어도 기존 목록을 덮지 않는다 */
 export function setPlaceSaved(id: string, name: string, on: boolean) {
   try {
-    const next = withSaved(parseSaved(Storage.getItemSync(KEY)), id, on);
-    Storage.setItemSync(KEY, JSON.stringify(next));
-    store.set(next);
+    saved.update((places) => withSaved(places, id, on));
   } catch {
     showToast('기기에 저장하지 못했어요. 다시 눌러 주세요', {
       label: '다시 시도',
@@ -32,6 +25,6 @@ export function setPlaceSaved(id: string, name: string, on: boolean) {
     });
     return;
   }
-  if (on) showToast(`${withObjectParticle(name)} 저장했어요`, { label: '저장한 곳 보기', onPress: () => router.push('/saved-places') });
+  if (on) showToast(`${withObjectParticle(name)} 저장했어요`, { label: '코스에 담기', onPress: () => openCourseSheet(id) });
   else hideToast();
 }

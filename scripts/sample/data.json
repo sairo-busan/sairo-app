@@ -1,27 +1,117 @@
 {
+  "weather": { "T1H": "18", "PTY": "0" },
   "places": [
-    { "id": "sample:amisan", "title": "아미산전망대", "addr1": "부산광역시 사하구 다대낙조2길 77", "image": "/amisan.jpg", "desc": "낙동강이 바다와 만나는 모래섬을 내려다보는 전망대예요." },
-    { "id": "sample:dadaepo", "title": "다대포해수욕장", "addr1": "부산광역시 사하구 몰운대1길 14", "image": "/dadaepo.jpg", "desc": null },
-    { "id": "sample:molundae", "title": "몰운대", "addr1": "부산광역시 사하구 다대동", "image": null, "desc": null }
+    { "id": "sample:amisan", "title": "아미산전망대", "addr1": "부산광역시 사하구 다대낙조2길 77", "mapX": 128.9607, "mapY": 35.0527, "image": "/amisan.jpg", "desc": "낙동강이 바다와 만나는 모래섬을 내려다보는 전망대예요." },
+    { "id": "sample:dadaepo", "title": "다대포해수욕장", "addr1": "부산광역시 사하구 몰운대1길 14", "mapX": 128.9655, "mapY": 35.0467, "image": "/dadaepo.jpg", "desc": null },
+    { "id": "sample:molundae", "title": "몰운대", "addr1": "부산광역시 사하구 다대동", "mapX": 128.9668, "mapY": 35.039, "image": null, "desc": null },
+    { "id": "sample:bupyeong", "title": "부평깡통시장", "addr1": "부산광역시 중구 부평1길 48", "mapX": 129.0261, "mapY": 35.1016, "image": "/market.jpg", "desc": "낮에는 어묵 골목, 밤에는 야시장" },
+    { "id": "sample:gukje", "title": "국제시장 먹자골목", "addr1": "부산광역시 중구 국제시장2길", "mapX": 129.0283, "mapY": 35.101, "image": "/food.jpg", "desc": "좌판 앞에 서서 먹는 비빔당면 골목이에요." },
+    { "id": "sample:jokbal", "title": "부평족발골목", "addr1": "부산광역시 중구 광복로", "image": null, "desc": null },
+    { "id": "sample:huinyeoul", "title": "흰여울문화마을", "addr1": "부산광역시 영도구 흰여울길", "mapX": 129.0445, "mapY": 35.0785, "image": "/cafe.jpg", "desc": "바다 절벽을 따라 카페가 이어지는 골목이에요." },
+    { "id": "sample:gwangalli", "title": "광안리해수욕장", "addr1": "부산광역시 수영구 광안해변로 219", "mapX": 129.1186, "mapY": 35.1532, "image": "/night.jpg", "desc": "해가 지면 다리 불빛이 바다에 비쳐요." },
+    { "id": "sample:beomeosa", "title": "범어사", "addr1": "부산광역시 금정구 범어사로 250", "mapX": 129.0682, "mapY": 35.2839, "image": "/temple.jpg", "desc": "금정산 자락의 오래된 절이에요." }
   ],
-  "article": {
-    "id": "sample-dadaepo-evening",
-    "title": "[샘플] 다대포에서 해 지는 걸 보는 순서",
-    "summary": "전망대에서 시작해 바닷가로 내려와요",
-    "coverImage": "/dadaepo.jpg",
-    "category": "바다",
-    "author": "샘플 에디터",
-    "publishedAt": "2026-12-20T03:00:00.000Z",
-    "updatedAt": "2026-12-20T03:00:00.000Z",
-    "tags": ["노을"],
-    "areaNames": ["다대동"],
-    "placeIds": ["sample:amisan", "sample:dadaepo", "sample:molundae"],
-    "blocks": [
-      { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 높은 곳에서 먼저 바다를 보고, 해가 낮아지면 물가로 내려오는 순서로 걸어요." },
-      { "type": "place", "placeId": "sample:amisan" },
-      { "type": "p", "text": "전망대에서 내려오면 바로 모래사장이에요. 물이 얕게 깔리는 시간에는 하늘이 그대로 비쳐요." },
-      { "type": "image", "url": "/dadaepo.jpg", "caption": "그림으로 대신한 샘플 이미지예요" },
-      { "type": "place", "placeId": "sample:dadaepo" }
-    ]
-  }
+  "articles": [
+    {
+      "id": "sample-dadaepo-evening", "kind": "editor", "hero": true,
+      "title": "[샘플] 다대포에서 해 지는 걸 보는 순서",
+      "summary": "전망대에서 시작해 바닷가로 내려와요",
+      "coverImage": "/dadaepo.jpg", "category": "바다", "author": "샘플 에디터",
+      "publishedAt": "2026-12-20T03:00:00.000Z", "updatedAt": "2026-12-20T03:00:00.000Z",
+      "tags": ["노을"], "areaNames": ["다대동"],
+      "placeIds": ["sample:amisan", "sample:dadaepo", "sample:molundae"],
+      "blocks": [
+        { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 높은 곳에서 먼저 바다를 보고, 해가 낮아지면 물가로 내려오는 순서로 걸어요." },
+        { "type": "place", "placeId": "sample:amisan" },
+        { "type": "p", "text": "전망대에서 내려오면 바로 모래사장이에요. 물이 얕게 깔리는 시간에는 하늘이 그대로 비쳐요." },
+        { "type": "image", "url": "/dadaepo.jpg", "caption": "그림으로 대신한 샘플 이미지예요" },
+        { "type": "place", "placeId": "sample:dadaepo" }
+      ]
+    },
+    {
+      "id": "sample-market-local", "kind": "user", "hero": true,
+      "title": "남포동 시장 골목, 현지인처럼 먹는 법",
+      "summary": "큰길보다 한 블록 안쪽부터 걸어요",
+      "coverImage": "/market.jpg", "category": "시장", "author": "@샘플산책자",
+      "publishedAt": "2026-11-24T03:00:00.000Z", "updatedAt": "2026-12-22T03:00:00.000Z",
+      "tags": ["남포동", "시장", "아침"], "areaNames": ["남포동"],
+      "placeIds": ["sample:gukje", "sample:bupyeong", "sample:jokbal"],
+      "blocks": [
+        { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 아침에 가면 장사를 준비하는 골목을 천천히 볼 수 있어요." },
+        { "type": "image", "url": "/market.jpg", "caption": "그림으로 대신한 샘플 이미지예요" },
+        { "type": "p", "text": "첫 번째는 먹자골목이에요. 자리를 비켜 주면서 먹는 게 이 골목 방식이에요." },
+        { "type": "place", "placeId": "sample:gukje" },
+        { "type": "p", "text": "다음은 바로 옆 시장이에요. 많이 사지 않아도 괜찮아요." },
+        { "type": "place", "placeId": "sample:bupyeong" },
+        { "type": "p", "text": "마무리는 족발골목이에요. 두 명이면 작은 접시로 충분해요." },
+        { "type": "place", "placeId": "sample:jokbal" }
+      ]
+    },
+    {
+      "id": "sample-yeongdo-cafe", "kind": "user", "hero": true,
+      "title": "영도 바다 보이는 카페 고르기", "summary": "창가 자리 잡는 시간까지",
+      "coverImage": "/cafe.jpg", "category": "카페", "author": "@샘플토박이",
+      "publishedAt": "2026-12-10T03:00:00.000Z", "updatedAt": "2026-12-10T03:00:00.000Z",
+      "tags": ["영도", "카페"], "areaNames": ["영선동"], "placeIds": ["sample:huinyeoul"],
+      "blocks": [
+        { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 골목 끝까지 걸은 다음 마음에 드는 창가로 돌아와요." },
+        { "type": "place", "placeId": "sample:huinyeoul" }
+      ]
+    },
+    {
+      "id": "sample-gukbap", "kind": "editor", "hero": false,
+      "title": "국물 앞에서 말이 없어졌다, 돼지국밥 세 그릇", "summary": "맑은 국물부터 진한 국물까지",
+      "coverImage": "/food.jpg", "category": "맛집", "author": "샘플 에디터",
+      "publishedAt": "2026-12-16T03:00:00.000Z", "updatedAt": "2026-12-18T03:00:00.000Z",
+      "tags": ["국밥"], "areaNames": ["부평동"], "placeIds": ["sample:gukje", "sample:jokbal"],
+      "blocks": [
+        { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 처음이라면 맑은 국물부터 시작해요." },
+        { "type": "place", "placeId": "sample:gukje" }
+      ]
+    },
+    {
+      "id": "sample-market-shopping", "kind": "editor", "hero": false,
+      "title": "사우나템부터 그릇까지, 깡통시장에서 장 본 날", "summary": "가볍게 들고 오는 것만 골랐어요",
+      "coverImage": "/market.jpg", "category": "쇼핑", "author": "샘플 에디터",
+      "publishedAt": "2026-12-12T03:00:00.000Z", "updatedAt": "2026-12-12T03:00:00.000Z",
+      "tags": [], "areaNames": ["부평동"], "placeIds": ["sample:bupyeong"],
+      "blocks": [
+        { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 가방은 비우고 가요." },
+        { "type": "place", "placeId": "sample:bupyeong" }
+      ]
+    },
+    {
+      "id": "sample-temple-morning", "kind": "editor", "hero": false,
+      "title": "해 뜨기 30분 전, 범어사에 갔다", "summary": "사람이 없는 시간에 걷는 절",
+      "coverImage": "/temple.jpg", "category": "문화·역사", "author": "샘플 에디터",
+      "publishedAt": "2026-12-05T03:00:00.000Z", "updatedAt": "2026-12-05T03:00:00.000Z",
+      "tags": ["아침"], "areaNames": ["청룡동"], "placeIds": ["sample:beomeosa"],
+      "blocks": [
+        { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 해가 뜨기 전에 도착하면 종소리부터 들려요." },
+        { "type": "place", "placeId": "sample:beomeosa" }
+      ]
+    },
+    {
+      "id": "sample-night-stalls", "kind": "editor", "hero": false,
+      "title": "광안리에서 야장 자리 잡기", "summary": "해 지기 한 시간 전이 가장 좋아요",
+      "coverImage": null, "category": "야장", "author": "샘플 에디터",
+      "publishedAt": "2026-12-28T03:00:00.000Z", "updatedAt": "2026-12-28T03:00:00.000Z",
+      "tags": ["야장"], "areaNames": ["광안동"], "placeIds": ["sample:gwangalli"],
+      "blocks": [
+        { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 표지 사진이 없는 글도 이렇게 보여요." },
+        { "type": "place", "placeId": "sample:gwangalli" }
+      ]
+    },
+    {
+      "id": "sample-night-view", "kind": "user", "hero": false,
+      "title": "해 질 녘 광안리 걷기", "summary": "노을 시간에 맞춰 걷는 5km",
+      "coverImage": "/night.jpg", "category": "전망·야경", "author": "@샘플산책자",
+      "publishedAt": "2026-10-03T03:00:00.000Z", "updatedAt": "2026-12-03T03:00:00.000Z",
+      "tags": ["야경"], "areaNames": ["광안동"], "placeIds": ["sample:gwangalli"],
+      "blocks": [
+        { "type": "p", "text": "화면 확인용으로 쓴 샘플 글이에요. 다리 불이 켜지는 시간에 맞춰 출발해요." },
+        { "type": "place", "placeId": "sample:gwangalli" }
+      ]
+    }
+  ]
 }

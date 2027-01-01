@@ -1,32 +1,26 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import type { Place } from '@/lib/api';
-import { districtOf, thumbnailOf } from '@/lib/display';
+import { districtOf } from '@/lib/display';
 import { color, radius, text } from '@/theme';
-import { Photo } from './Photo';
 import { SaveButton } from './SaveButton';
 import { Text } from './Text';
+import { Thumb } from './Thumb';
 
-/** 누르면 장소 상세, 북마크는 저장만 한다. 글 안에서는 테두리 카드로 그린다 */
-export function PlaceRow({ place, card }: { place: Place; card?: boolean }) {
+/** 누르면 장소 상세, 북마크는 저장만 한다. 글 안에서는 테두리 카드로, 코스에서는 order 를 받아 순번과 함께 그린다 */
+export function PlaceRow({ place, card, order }: { place: Place; card?: boolean; order?: number }) {
   const router = useRouter();
   const district = districtOf(place.addr1);
-  const thumbnail = thumbnailOf(place);
-  const thumbStyle = card ? styles.thumbCard : styles.thumb;
   return (
     <View style={[styles.row, card && styles.card]}>
       <Pressable
         onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.contentId } })}
         accessibilityRole="button"
-        accessibilityLabel={[place.title, district].filter(Boolean).join(', ')}
+        accessibilityLabel={[order && `${order}번`, place.title, district].filter(Boolean).join(', ')}
         style={({ pressed }) => [styles.link, pressed && { backgroundColor: color.surface }]}
       >
-        {thumbnail ? (
-          <Photo url={thumbnail} style={thumbStyle} />
-        ) : (
-          <Image source={require('../../assets/place-1x1.svg')} accessible={false} style={thumbStyle} />
-        )}
+        {order && <Order value={order} />}
+        <Thumb place={place} style={card || order ? styles.thumbSmall : styles.thumb} />
         <View style={{ flex: 1 }}>
           <Text style={text.bodyMedium}>{place.title}</Text>
           {district && <Text style={text.labelSm}>{district}</Text>}
@@ -37,10 +31,31 @@ export function PlaceRow({ place, card }: { place: Place; card?: boolean }) {
   );
 }
 
+/** 서버에서 사라진 장소. 저장 목록에서는 줄을 남겨 직접 해제할 수 있게 한다 */
+export function MissingRow({ id, order }: { id: string; order?: number }) {
+  return (
+    <View style={styles.missing}>
+      {order && <Order value={order} />}
+      <Text style={[text.body, { flex: 1, color: color.sub }]}>지금은 볼 수 없는 장소예요</Text>
+      {!order && <SaveButton id={id} name="볼 수 없는 장소" />}
+    </View>
+  );
+}
+
+function Order({ value }: { value: number }) {
+  return (
+    <View style={styles.order}>
+      <Text style={[text.labelSm, { color: color.page, fontWeight: '700' }]}>{String(value)}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   card: { padding: 8, borderWidth: 1, borderColor: color.line, borderRadius: radius.lg },
   link: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 4, borderRadius: radius.md },
+  order: { minWidth: 26, minHeight: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderRadius: radius.full, backgroundColor: color.ink },
+  missing: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, paddingLeft: 4 },
   thumb: { width: 64, height: 64, borderRadius: radius.md },
-  thumbCard: { width: 52, height: 52, borderRadius: radius.md },
+  thumbSmall: { width: 52, height: 52, borderRadius: radius.md },
 });

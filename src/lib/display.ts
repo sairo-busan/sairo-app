@@ -1,4 +1,4 @@
-import type { Place } from './api';
+import type { Place, PlaceDetail } from './api';
 
 /** "부산광역시 중구 …" → "중구" */
 export const districtOf = (addr1: string | null) => addr1?.split(' ')[1] ?? null;
@@ -13,7 +13,24 @@ export function monthDay(iso: string): string | null {
   return Number.isNaN(date.getTime()) ? null : `${date.getMonth() + 1}월 ${date.getDate()}일`;
 }
 
+/** 초단기실황에서 기온과 강수. 기온이 없으면 null */
+export function currentWeather(items: { category: string; obsrValue: string }[]) {
+  const value = (category: string) => Number(items.find((i) => i.category === category)?.obsrValue ?? NaN);
+  const temperature = value('T1H');
+  const precipitation = value('PTY');
+  if (Number.isNaN(temperature)) return null;
+  const sky: 'clear' | 'rain' | 'snow' = [1, 2, 5, 6].includes(precipitation) ? 'rain' : [3, 7].includes(precipitation) ? 'snow' : 'clear';
+  return { temperature: Math.round(temperature), sky };
+}
+
 export const joinMeta = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ');
+
+/** 카카오맵 웹 주소. 좌표가 있으면 길찾기, 없으면 이름과 주소로 검색한다. 이름의 쉼표는 좌표 구분과 섞이므로 지운다 */
+export function directionsUrl({ nameKo, addr1, mapX, mapY }: PlaceDetail): string {
+  return mapX != null && mapY != null
+    ? `https://map.kakao.com/link/to/${encodeURIComponent(nameKo.replaceAll(',', ' '))},${mapY},${mapX}`
+    : `https://map.kakao.com/link/search/${encodeURIComponent([nameKo, addr1].filter(Boolean).join(' '))}`;
+}
 
 /** 받침이 있으면 "을", 없으면 "를" */
 export function withObjectParticle(name: string): string {
@@ -22,5 +39,5 @@ export function withObjectParticle(name: string): string {
   return name + (code % 28 ? '을' : '를');
 }
 
-/** RN 에는 word-break: keep-all 이 없어 한글과 붙은 글자 사이에 줄바꿈 금지 문자(U+2060)를 넣는다 */
-export const keepAll = (s: string) => s.replace(/(?<=[가-힣])(?=\S)|(?<=\S)(?=[가-힣])/g, '\u2060');
+/** RN 에는 word-break: keep-all 이 없어 한글과 붙은 글자 사이에 줄바꿈 금지 문자(U+2060)를 넣는다. 가운뎃점 뒤는 끊어도 된다 */
+export const keepAll = (s: string) => s.replace(/(?<=[가-힣])(?=\S)|(?<=[^\s·])(?=[가-힣])/g, '\u2060');

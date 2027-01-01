@@ -1,13 +1,17 @@
-import { StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { ListPlus, Navigation, type LucideIcon } from 'lucide-react-native';
+import { openCourseSheet } from '@/components/CourseSheet';
 import { DetailScreen } from '@/components/DetailScreen';
 import { SaveButton } from '@/components/SaveButton';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
+import { showToast } from '@/components/Toast';
 import { useQuery } from '@/hooks/useQuery';
 import type { PlaceDetail } from '@/lib/api';
-import { color, GUTTER, text } from '@/theme';
+import { directionsUrl } from '@/lib/display';
+import { color, GUTTER, radius, text } from '@/theme';
 
 export default function PlaceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,18 +31,41 @@ export default function PlaceScreen() {
   return (
     <DetailScreen photo={place.images[0]} photoHeight={240}>
       <View style={styles.head}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text accessibilityRole="header" style={text.title1}>{place.nameKo}</Text>
-          {place.addr1 && <Text style={[text.body, { color: color.sub }]}>{place.addr1}</Text>}
-        </View>
-        <SaveButton id={place.contentId} name={place.nameKo} labeled />
+        <Text accessibilityRole="header" style={text.title1}>{place.nameKo}</Text>
+        {place.addr1 && <Text style={[text.body, { color: color.sub }]}>{place.addr1}</Text>}
+        {place.descKo && <Text style={text.body}>{place.descKo}</Text>}
       </View>
-      {place.descKo && <Text style={[text.body, styles.desc]}>{place.descKo}</Text>}
+      <View style={styles.actions}>
+        <View style={{ flex: 1 }}>
+          <SaveButton id={place.contentId} name={place.nameKo} labeled />
+        </View>
+        <Action Icon={ListPlus} label="코스에 담기" onPress={() => openCourseSheet(place.contentId)} />
+        <Action Icon={Navigation} label="길찾기" onPress={() => openDirections(place)} />
+      </View>
     </DetailScreen>
   );
 }
 
+function openDirections(place: PlaceDetail) {
+  Linking.openURL(directionsUrl(place)).catch(() => showToast('지도를 열지 못했어요'));
+}
+
+function Action({ Icon, label, onPress }: { Icon: LucideIcon; label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.action, pressed && { backgroundColor: color.surface }]}
+    >
+      <Icon size={24} strokeWidth={1.7} color={color.ink} />
+      <Text style={[text.caption, styles.actionLabel]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: GUTTER, paddingTop: 20 },
-  desc: { paddingHorizontal: GUTTER, paddingTop: 16 },
+  head: { gap: 4, paddingHorizontal: GUTTER, paddingTop: 20 },
+  actions: { flexDirection: 'row', paddingHorizontal: 8, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: color.hair },
+  action: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: radius.md },
+  actionLabel: { textAlign: 'center', color: color.ink },
 });

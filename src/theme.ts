@@ -10,6 +10,7 @@ export const color = {
   line: '#d8d9dc',
   hair: '#e3e5e8',
   page: '#ffffff',
+  badge: '#b3402f',
 };
 
 export const radius = { md: 8, lg: 12, xl2: 20, full: 9999 };

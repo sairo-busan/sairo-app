@@ -1,21 +1,22 @@
-// 큐레이션 · 장소 API 와 같은 모양으로 샘플 글 한 편을 돌려준다. 실행: npm run sample
+// 큐레이션 · 장소 · 날씨 API 와 같은 모양으로 샘플을 돌려준다. 실행: npm run sample
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
 const dir = new URL('./sample/', import.meta.url);
-const { places, article } = JSON.parse(readFileSync(new URL('data.json', dir)));
+const { places, articles, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
 const port = Number(process.env.PORT ?? 4010);
 
 createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
+  const query = url.searchParams;
   const send = (status, body) => {
     console.log(status, req.url);
     res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
   };
   const image = (path) => path && url.origin + path;
-  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [] });
   const byId = (id) => places.find((p) => p.id === id);
-  const { blocks, placeIds, ...meta } = { ...article, coverImage: image(article.coverImage) };
+  const toPlace = (p) => ({ contentId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image), images: [] });
+  const toItem = ({ kind, hero, blocks, placeIds, ...a }) => ({ authorId: null, ...a, coverImage: image(a.coverImage), placeCount: placeIds.length });
 
   if (/^\/[a-z]+\.jpg$/.test(url.pathname)) {
     try {
@@ -24,27 +25,40 @@ createServer((req, res) => {
       return send(404, { error: '사진 없음' });
     }
   }
-  if (url.pathname === '/api/curations') return send(200, [{ ...meta, authorId: null, placeCount: placeIds.length }]);
-  if (url.pathname === `/api/curations/${article.id}`) {
+  if (url.pathname === '/api/weather') {
+    return send(200, { items: Object.entries(weather).map(([category, obsrValue]) => ({ category, obsrValue })) });
+  }
+  if (url.pathname === '/api/curations') {
+    const kind = query.get('kind') ?? 'editor';
+    const category = query.get('category');
+    return send(200, articles
+      .filter((a) => a.kind === kind && (!category || a.category === category) && (query.get('hero') !== '1' || a.hero))
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+      .slice(0, Number(query.get('limit') ?? 20))
+      .map(toItem));
+  }
+  const article = url.pathname.startsWith('/api/curations/') && articles.find((a) => a.id === url.pathname.slice('/api/curations/'.length));
+  if (article) {
+    const { placeCount, ...item } = toItem(article);
     return send(200, {
-      ...meta,
-      authorId: null,
-      body: blocks.filter((b) => b.type === 'p').map((b) => b.text),
-      blocks: blocks.map((b) =>
+      ...item,
+      body: article.blocks.filter((b) => b.type === 'p').map((b) => b.text),
+      blocks: article.blocks.map((b) =>
         b.type === 'place' ? { ...b, place: byId(b.placeId) ? toPlace(byId(b.placeId)) : null }
         : b.type === 'image' ? { ...b, url: image(b.url) }
         : b,
       ),
-      places: placeIds.map(byId).filter(Boolean).map(toPlace),
+      places: article.placeIds.map(byId).filter(Boolean).map(toPlace),
     });
   }
   if (url.pathname === '/api/places/by-ids') {
-    return send(200, (url.searchParams.get('ids') ?? '').split(',').map(byId).filter(Boolean).map(toPlace));
+    return send(200, (query.get('ids') ?? '').split(',').map(byId).filter(Boolean).map(toPlace));
   }
   const place = url.pathname.startsWith('/api/place/') && byId(decodeURIComponent(url.pathname.slice('/api/place/'.length)));
   if (place) {
     return send(200, {
-      contentId: place.id, nameKo: place.title, addr1: place.addr1, images: place.image ? [image(place.image)] : [], descKo: place.desc,
+      contentId: place.id, nameKo: place.title, addr1: place.addr1, mapX: place.mapX ?? null, mapY: place.mapY ?? null,
+      images: place.image ? [image(place.image)] : [], descKo: place.desc,
     });
   }
   send(404, { error: '찾을 수 없습니다' });
