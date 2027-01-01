@@ -48,6 +48,8 @@ export type Video = {
   duration: string;
   isShort: boolean;
   embeddable: boolean;
+  /** GET /api/videos?section= 에만 있다 */
+  placeCount?: number;
 };
 
 export type VideoDetail = Video & { places: Place[] };
@@ -60,6 +62,15 @@ export async function getRegion(query: string, signal: AbortSignal): Promise<{ v
   const [videos, places] = await Promise.all([getJson<RegionVideo[]>(`/api/videos?${query}`, signal), getJson<Place[]>(`/api/places?${query}`, signal)]);
   return { videos, places };
 }
+
+/** 링크에서 찾은 장소 하나. place 는 앱에 같은 장소가 있을 때만 있다 */
+export type LinkCandidate = {
+  name: string;
+  place: { placeId: string; title: string; addr1: string | null; firstImage: string | null } | null;
+};
+
+/** GET /api/link-resolve. 지금은 샘플 서버의 정해진 결과만 받는다 */
+export type LinkResult = { candidates: LinkCandidate[] };
 
 /** GET /api/authors/[id]. 샘플 서버에만 있다. articles 는 고친 날 순이다 */
 export type Author = {

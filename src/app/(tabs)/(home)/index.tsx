@@ -1,17 +1,22 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, CloudRain, Snowflake, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, CloudRain, LayoutGrid, Search, Snowflake, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArticleCard } from '@/components/ArticleCard';
 import { ArticleRow } from '@/components/ArticleRow';
+import { HomeTabs } from '@/components/HomeTabs';
+import { LinkTab } from '@/components/LinkTab';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadError, StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
+import { TrendTab } from '@/components/TrendTab';
 import { useQuery } from '@/hooks/useQuery';
 import { getHomeArticles, type ArticleListItem, type HomeArticles, type Weather } from '@/lib/api';
-import { CATEGORIES } from '@/lib/categories';
+import { ALL, CATEGORIES } from '@/lib/categories';
 import { currentWeather, joinMeta } from '@/lib/display';
+import { homeTab, type HomeTab } from '@/lib/homeTab';
+import { useStore } from '@/lib/store';
 import { color, GUTTER, radius, text } from '@/theme';
 
 const CARD_WIDTH = 268;
@@ -21,14 +26,55 @@ const LAPS = 100;
 const EDITOR_ROWS = 3;
 
 export default function Home() {
+  const router = useRouter();
   const { top } = useSafeAreaInsets();
-  const query = useQuery('home', getHomeArticles);
+  const tab = useStore(homeTab);
+  const [opened, setOpened] = useState<HomeTab[]>([tab]);
+  if (!opened.includes(tab)) setOpened([...opened, tab]);
   return (
     <View style={{ flex: 1, paddingTop: top, backgroundColor: color.page }}>
       <View style={styles.header}>
         <Text style={styles.logo}>SAIRO</Text>
-        <WeatherNow />
+        <View style={styles.headerRight}>
+          <WeatherNow />
+          <Pressable
+            onPress={() => router.navigate('/search')}
+            accessibilityRole="button"
+            accessibilityLabel="여행 글 검색"
+            style={({ pressed }) => [styles.search, pressed && { backgroundColor: color.surface }]}
+          >
+            <Search size={24} strokeWidth={1.7} color={color.ink} />
+          </Pressable>
+        </View>
       </View>
+      <HomeTabs value={tab} />
+      {/* 한 번 연 탭은 숨겨만 두어 보던 위치와 입력이 남는다 */}
+      {opened.map((name) => {
+        const Body = BODIES[name];
+        return (
+          <View key={name} style={name === tab ? { flex: 1 } : { display: 'none' }}>
+            <Body />
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const BODIES: Record<HomeTab, () => ReactNode> = { '사이로 Pick': Pick, 트렌드: TrendTab, '내 장소': LinkTab, 사이로톡: Soon };
+
+function Soon() {
+  return (
+    <View style={styles.soon}>
+      <Text style={[text.body, { color: color.sub }]}>준비 중</Text>
+    </View>
+  );
+}
+
+function Pick() {
+  const query = useQuery('home', getHomeArticles);
+  return (
+    <>
       {query.status === 'loading' && (
         <Skeleton bars={[{ height: 28, width: '60%' }, { height: 358, round: radius.xl2 }, { height: 160 }]} />
       )}
@@ -39,7 +85,7 @@ export default function Home() {
         ) : (
           <StateView title="아직 올라온 글이 없어요" body="새 글이 올라오면 여기에서 볼 수 있어요" />
         ))}
-    </View>
+    </>
   );
 }
 
@@ -76,11 +122,23 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
         {CATEGORIES.map(({ name, Icon }) => (
           <Category key={name} name={name} Icon={Icon} isNew={newCategories.includes(name)} onPress={() => router.navigate({ pathname: '/articles', params: { category: name } })} />
         ))}
+        <Category name={ALL} Icon={LayoutGrid} onPress={() => router.navigate('/articles')} />
       </View>
 
       {editors.length > 0 && (
         <View style={styles.editors}>
-          <Text accessibilityRole="header" style={text.title3}>에디터 글</Text>
+          <View style={styles.editorsHead}>
+            <Text accessibilityRole="header" style={text.title3}>에디터 글</Text>
+            <Pressable
+              onPress={() => router.navigate({ pathname: '/articles', params: { kind: 'editor' } })}
+              accessibilityRole="button"
+              accessibilityLabel="에디터 글 전체 보기"
+              style={({ pressed }) => [styles.allEditors, pressed && { backgroundColor: color.surface }]}
+            >
+              <Text style={text.label}>전체 보기</Text>
+              <ChevronRight size={18} strokeWidth={1.7} color={color.ink} />
+            </Pressable>
+          </View>
           {editors.slice(0, EDITOR_ROWS).map((article) => (
             <ArticleRow
               key={article.id}
@@ -89,24 +147,8 @@ function Articles({ heroes, editors, newCategories }: HomeArticles) {
               meta={joinMeta(article.author, article.placeCount > 0 ? `장소 ${article.placeCount}곳` : null)}
             />
           ))}
-          <Pressable
-            onPress={() => router.navigate({ pathname: '/articles', params: { kind: 'editor' } })}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.moreEditors, pressed && { backgroundColor: color.surface }]}
-          >
-            <Text style={text.label}>에디터 글 더 보기</Text>
-            <ChevronRight size={18} strokeWidth={1.7} color={color.ink} />
-          </Pressable>
         </View>
       )}
-
-      <Pressable
-        onPress={() => router.navigate('/articles')}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.all, pressed && { backgroundColor: color.surface }]}
-      >
-        <Text style={text.bodyMedium}>여행 글 전체 보기</Text>
-      </Pressable>
     </ScrollView>
   );
 }
@@ -171,9 +213,12 @@ function Category({ name, Icon, isNew, onPress }: { name: string; Icon: LucideIc
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingVertical: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: GUTTER, paddingRight: GUTTER - 12, paddingVertical: 2 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  search: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   logo: { ...text.title3, letterSpacing: 1 },
   weather: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  soon: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   gutter: { paddingHorizontal: GUTTER },
   content: { paddingTop: 12, paddingBottom: 48 },
   carousel: { flexGrow: 0, marginTop: 12, marginBottom: 32 },
@@ -185,17 +230,6 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', top: -4, right: -4, width: 18, height: 18, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: color.badge },
   badgeText: { ...text.caption, fontSize: 10, lineHeight: 14, fontWeight: '700', color: color.page },
   editors: { gap: 12, paddingHorizontal: GUTTER, paddingTop: 32 },
-  moreEditors: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48, borderRadius: radius.md },
-  all: {
-    minHeight: 48,
-    marginTop: 8,
-    marginHorizontal: GUTTER,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: color.line,
-    borderRadius: radius.lg,
-  },
+  editorsHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8 },
+  allEditors: { flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 48, minHeight: 48, borderRadius: radius.md },
 });

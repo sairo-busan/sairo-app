@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 import { addToCourse, createCourse, reloadCourses, useCourses } from '@/hooks/useCourses';
 import { usePlaces } from '@/hooks/usePlaces';
@@ -18,6 +18,8 @@ const store = createStore<{ placeId?: string; creating: boolean } | null>(null);
 /** 담을 장소가 없으면 새 코스 이름부터 묻는다 */
 export function openCourseSheet(placeId?: string) {
   hideToast();
+  // 뒤 화면의 입력칸이 초점을 쥐고 있으면 시트에 글자가 들어가지 않는다
+  Keyboard.dismiss();
   store.set({ placeId, creating: !placeId });
 }
 
@@ -79,41 +81,45 @@ function CourseList({ placeId }: { placeId: string }) {
 
 function NewCourse({ placeId }: { placeId?: string }) {
   const [name, setName] = useState('');
-  const [empty, setEmpty] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const blank = !name.trim();
   const submit = () => {
-    if (!name.trim()) return setEmpty(true);
-    close();
-    createCourse(name, placeId);
+    // 닫히기 전에 한 번 더 눌러도 코스를 또 만들지 않는다
+    if (blank || !store.get()) return;
+    if (createCourse(name, placeId)) close();
+    else setFailed(true);
   };
   return (
     <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled">
       <SheetTitle onClose={close}>새 코스 만들기</SheetTitle>
       <View style={styles.form}>
+        <Text style={text.label}>코스 이름</Text>
         <TextInput
           autoFocus
           value={name}
           onChangeText={(value) => {
             setName(value);
-            setEmpty(false);
+            setFailed(false);
           }}
           onSubmitEditing={submit}
           submitBehavior="submit"
           returnKeyType="done"
           maxLength={40}
-          placeholder="코스 이름"
+          placeholder="예: 주말 부산 여행"
           placeholderTextColor={color.sub}
           accessibilityLabel="코스 이름"
           style={styles.input}
         />
-        {empty && (
-          <Text accessibilityLiveRegion="polite" style={[text.labelSm, { color: color.badge }]}>코스 이름을 적어 주세요</Text>
+        {failed && (
+          <Text accessibilityLiveRegion="polite" style={[text.labelSm, { color: color.badge }]}>기기에 저장하지 못했어요. 다시 눌러 주세요</Text>
         )}
         <Pressable
           onPress={submit}
+          disabled={blank}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.submit, pressed && { backgroundColor: color.press }]}
+          style={({ pressed }) => [styles.submit, pressed && { backgroundColor: color.press }, blank && { backgroundColor: color.hair }]}
         >
-          <Text style={[text.bodyMedium, { color: color.page }]}>{placeId ? '만들고 담기' : '만들기'}</Text>
+          <Text style={[text.bodyMedium, { color: blank ? color.subOnSurface : color.page }]}>{placeId ? '만들고 담기' : '코스 만들기'}</Text>
         </Pressable>
       </View>
     </ScrollView>

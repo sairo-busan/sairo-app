@@ -1,12 +1,11 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import type { ArticleListItem } from '@/lib/api';
 import { color, radius, text } from '@/theme';
-import { Photo } from './Photo';
+import { ArticlePhoto } from './ArticlePhoto';
 import { Text } from './Text';
 
-/** 작은 사진과 제목 두 줄짜리 글 줄. 사진이 없는 글은 대체 그림을 보인다 */
+/** 작은 사진과 제목 두 줄짜리 글 줄 */
 export function ArticleRow({ article, overline, meta }: { article: ArticleListItem; overline?: string | null; meta: string }) {
   const router = useRouter();
   return (
@@ -15,11 +14,7 @@ export function ArticleRow({ article, overline, meta }: { article: ArticleListIt
       accessibilityRole="button"
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: color.surface }]}
     >
-      {article.coverImage ? (
-        <Photo url={article.coverImage} style={styles.photo} />
-      ) : (
-        <Image source={require('../../assets/place-1x1.svg')} accessible={false} style={styles.photo} />
-      )}
+      <ArticlePhoto url={article.coverImage} style={styles.photo} />
       <View style={{ flex: 1, gap: 2 }}>
         {overline && <Text style={[text.caption, { color: color.ink, fontWeight: '700' }]}>{overline}</Text>}
         <Text style={[text.bodyMedium, { fontWeight: '700' }]}>{article.title}</Text>

@@ -1,6 +1,6 @@
 import { Pressable, Share, StyleSheet, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
 import { Ellipsis, Link, type LucideIcon } from 'lucide-react-native';
+import { copyText } from '@/lib/copy';
 import { createStore, useStore } from '@/lib/store';
 import { color, GUTTER, radius, text } from '@/theme';
 import { Photo } from './Photo';
@@ -26,10 +26,7 @@ export function ShareSheet() {
   const { title, meta, image, url } = shared;
   const copy = () => {
     close();
-    Clipboard.setStringAsync(url).then(
-      () => showToast('링크를 복사했어요'),
-      () => showToast('링크를 복사하지 못했어요'),
-    );
+    copyText(url, '링크를');
   };
   const more = () => {
     close();

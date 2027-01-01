@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -7,7 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryChips } from './CategoryChips';
 import { MapButton } from './MapButton';
-import { MapSheet } from './MapSheet';
+import { MapSheet, SheetScroll } from './MapSheet';
 import { PlaceBody } from './PlaceBody';
 import { SearchField, SearchResults } from './PlaceSearch';
 import { RegionMap, type RegionMapRef } from './RegionMap';
@@ -15,16 +15,20 @@ import { Skeleton } from './Skeleton';
 import { LoadError, StateView } from './StateView';
 import { Text } from './Text';
 import { showToast, useToastSpace } from './Toast';
-import { VideoCard } from './VideoCard';
-import { VideoGrid } from './VideoGrid';
+import { VideoCard, VideoCardSkeleton } from './VideoCard';
+import { VideoGrid, VideoGridSkeleton } from './VideoGrid';
 import { useQuery } from '@/hooks/useQuery';
 import { getRegion, type Place, type PlaceDetail, type RegionVideo } from '@/lib/api';
 import { ALL } from '@/lib/categories';
 import { toPins } from '@/lib/display';
-import { color, GUTTER, radius, text } from '@/theme';
+import { menuHidden } from '@/lib/tabBar';
+import { color, GUTTER, radius, TABBAR_HEIGHT, text } from '@/theme';
 
 /** 지도의 범위를 알 수 없을 때 찾을 범위. 부산 전체다 */
 const BUSAN_BOX = '128.74,34.98,129.32,35.40';
+
+/** 반쯤 올라온 창의 가로 줄에 놓는 릴스 카드 */
+const CARD = { width: 140, height: 148 };
 
 /** 실내에서는 위치가 끝내 오지 않을 수 있다 */
 const giveUp = () => new Promise<never>((_, reject) => setTimeout(() => reject(new Error('위치 시간 초과')), 10_000));
@@ -54,7 +58,13 @@ export function MapScreen({ start }: { start?: Place }) {
   const over = top + headHeight;
   const searching = word.trim() !== '';
   const inRegion = query.status === 'ok' ? query.data.places : [];
-  const half = Math.round(height * 0.45);
+  /** 지도 탭의 화면은 하단 메뉴 뒤까지 이어진다 */
+  const menu = start ? 0 : TABBAR_HEIGHT + bottom;
+  const half = Math.round((height - menu) * 0.45) + menu;
+  const covered = full && selected !== null;
+  useEffect(() => {
+    if (menu > 0) menuHidden.set(covered);
+  }, [covered, menu]);
   const onFail = useCallback(() => {
     setFailed(true);
     setRegion(BUSAN_BOX);
@@ -158,54 +168,17 @@ export function MapScreen({ start }: { start?: Place }) {
           <Navigation size={20} strokeWidth={1.7} color={color.ink} fill={color.ink} />
         </Pressable>
       )}
-      {height > 0 && !searching && (
-        <MapSheet
-          half={half}
-          max={height - over}
-          full={full}
-          onFull={setFull}
-          head={
-            selected ? (
-              <Pressable
-                onPress={() => {
-                  setFull(false);
-                  setSelected(null);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="닫기"
-                style={({ pressed }) => [styles.close, pressed && { backgroundColor: color.surface }]}
-              >
-                <X size={24} strokeWidth={1.7} color={color.ink} />
-              </Pressable>
-            ) : (
-              <Text accessibilityRole="header" style={[text.title3, styles.title]}>
-                {query.status === 'ok' ? `이 지역 릴스 ${query.data.videos.length}개` : '이 지역 릴스'}
-              </Text>
-            )
-          }
-        >
-          {selected ? (
-            <SelectedPlace key={selected} id={selected} />
-          ) : (
-            <>
-              {query.status === 'loading' && <Skeleton bars={[{ height: 150 }, { height: 20, width: '60%' }]} />}
-              {(query.status === 'error' || query.status === 'notFound') && <ScrollView><LoadError onRetry={query.retry} /></ScrollView>}
-              {query.status === 'ok' && <Reels videos={query.data.videos} full={full} />}
-            </>
-          )}
-          {full && (
-            <View pointerEvents="box-none" style={[styles.toMap, start && { bottom: bottom + 16 }]}>
-              <MapButton onPress={() => setFull(false)} />
-            </View>
-          )}
-        </MapSheet>
-      )}
       {searching && (
-        <View style={[StyleSheet.absoluteFill, { paddingTop: over, backgroundColor: color.page }]}>
+        <View style={[StyleSheet.absoluteFill, { paddingTop: over, paddingBottom: menu, backgroundColor: color.page }]}>
           <SearchResults word={word.trim()} onPick={pick} />
         </View>
       )}
-      <View onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)} style={[styles.head, { top }]}>
+      <View
+        onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)}
+        importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={covered}
+        style={[styles.head, { top }]}
+      >
         <View style={styles.searchRow}>
           {start && (
             <Pressable
@@ -229,6 +202,50 @@ export function MapScreen({ start }: { start?: Place }) {
           }}
         />
       </View>
+      {height > 0 && !searching && (
+        <MapSheet
+          half={half}
+          max={selected ? height : height - over}
+          cover={selected ? top : undefined}
+          menu={menu}
+          full={full}
+          onFull={setFull}
+          head={
+            selected ? (
+              <Pressable
+                onPress={() => {
+                  setFull(false);
+                  setSelected(null);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="닫기"
+                style={({ pressed }) => [styles.close, full && { top }, pressed && { backgroundColor: color.surface }]}
+              >
+                <X size={24} strokeWidth={1.7} color={color.ink} />
+              </Pressable>
+            ) : (
+              <Text accessibilityRole="header" style={[text.title3, styles.title]}>
+                {query.status === 'ok' ? `이 지역 릴스 ${query.data.videos.length}개` : '이 지역 릴스'}
+              </Text>
+            )
+          }
+        >
+          {selected ? (
+            <SelectedPlace key={selected} id={selected} />
+          ) : (
+            <>
+              {query.status === 'loading' && (full ? <VideoGridSkeleton where /> : <ReelsRowSkeleton />)}
+              {(query.status === 'error' || query.status === 'notFound') && <SheetScroll><LoadError onRetry={query.retry} /></SheetScroll>}
+              {query.status === 'ok' && <Reels videos={query.data.videos} full={full} />}
+            </>
+          )}
+          {full && (
+            <View pointerEvents="box-none" style={[styles.toMap, { bottom: (selected ? bottom : menu || bottom) + 16 }]}>
+              <MapButton onPress={() => setFull(false)} />
+            </View>
+          )}
+        </MapSheet>
+      )}
     </GestureHandlerRootView>
   );
 }
@@ -236,19 +253,27 @@ export function MapScreen({ start }: { start?: Place }) {
 function Reels({ videos, full }: { videos: RegionVideo[]; full: boolean }) {
   if (videos.length === 0) {
     return (
-      <ScrollView>
+      <SheetScroll>
         <StateView title="이 지역에는 아직 릴스가 없어요" body="지도를 옮겨 다른 지역을 찾아보세요" />
-      </ScrollView>
+      </SheetScroll>
     );
   }
   return full ? (
-    <VideoGrid videos={videos} whereOf={whereOf} />
+    <VideoGrid Scroll={SheetScroll} videos={videos} whereOf={whereOf} />
   ) : (
-    <ScrollView>
+    <SheetScroll>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {videos.map((video) => <VideoCard key={video.videoId} video={video} where={whereOf(video)} width={140} height={148} />)}
+        {videos.map((video) => <VideoCard key={video.videoId} video={video} where={whereOf(video)} width={CARD.width} height={CARD.height} />)}
       </ScrollView>
-    </ScrollView>
+    </SheetScroll>
+  );
+}
+
+function ReelsRowSkeleton() {
+  return (
+    <View accessible accessibilityLabel="불러오고 있어요" style={styles.row}>
+      {[0, 1, 2, 3].map((i) => <VideoCardSkeleton key={i} where width={CARD.width} height={CARD.height} />)}
+    </View>
   );
 }
 
@@ -259,12 +284,12 @@ function SelectedPlace({ id }: { id: string }) {
   const toastSpace = useToastSpace();
   const query = useQuery<PlaceDetail>(`/api/place/${id}`);
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: toastSpace }}>
+    <SheetScroll contentContainerStyle={{ paddingBottom: toastSpace }}>
       {query.status === 'loading' && <Skeleton bars={[{ height: 38, width: '60%' }, { height: 24, width: '80%' }]} />}
       {query.status === 'error' && <LoadError onRetry={query.retry} />}
       {query.status === 'notFound' && <StateView title="장소를 찾을 수 없어요" body="장소 정보가 아직 준비되지 않았어요" />}
       {query.status === 'ok' && <PlaceBody place={query.data} />}
-    </ScrollView>
+    </SheetScroll>
   );
 }
 
@@ -278,6 +303,6 @@ const styles = StyleSheet.create({
   back: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.line, borderRadius: radius.full, backgroundColor: color.page },
   title: { paddingHorizontal: GUTTER, paddingBottom: 12 },
   close: { position: 'absolute', top: 20, right: 8, zIndex: 1, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
-  row: { gap: 12, paddingHorizontal: GUTTER, paddingBottom: 16 },
-  toMap: { position: 'absolute', left: 0, right: 0, bottom: 16, alignItems: 'center' },
+  row: { flexDirection: 'row', gap: 12, paddingHorizontal: GUTTER, paddingBottom: 16 },
+  toMap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
 });

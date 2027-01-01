@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
 const dir = new URL('./sample/', import.meta.url);
-const { places, authors, articles, videos, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
+const { places, authors, articles, videos, sections, linkCandidates, weather } = JSON.parse(readFileSync(new URL('data.json', dir)));
 const port = Number(process.env.PORT ?? 4010);
 
 createServer((req, res) => {
@@ -20,13 +20,24 @@ createServer((req, res) => {
 
   if (/^\/[a-z]+\.jpg$/.test(url.pathname)) {
     try {
-      return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(readFileSync(new URL('.' + url.pathname, dir)));
+      const file = readFileSync(new URL('.' + url.pathname, dir));
+      return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(file);
     } catch {
       return send(404, { error: '사진 없음' });
     }
   }
   if (url.pathname === '/api/weather') {
     return send(200, { items: Object.entries(weather).map(([category, obsrValue]) => ({ category, obsrValue })) });
+  }
+  // 링크를 받지 않고 늘 같은 결과를 준다
+  if (url.pathname === '/api/link-resolve') {
+    return send(200, {
+      provider: 'youtube', url: '', title: null,
+      candidates: linkCandidates.map(({ name, placeId }) => {
+        const p = byId(placeId);
+        return { name, place: p ? { placeId: p.id, title: p.title, addr1: p.addr1, firstImage: image(p.image) ?? null } : null };
+      }),
+    });
   }
   if (url.pathname === '/api/curations') {
     const kind = query.get('kind') ?? 'editor';
@@ -64,6 +75,12 @@ createServer((req, res) => {
   const [minLon, minLat, maxLon, maxLat] = (query.get('bbox') ?? '').split(',').map(Number);
   const inBox = (p) => p?.mapX > minLon && p.mapX < maxLon && p.mapY > minLat && p.mapY < maxLat;
   if (url.pathname === '/api/videos') {
+    const section = query.get('section');
+    if (section) {
+      const ids = sections[section];
+      if (!ids) return send(400, { error: '모르는 section' });
+      return send(200, ids.map((id) => videos.find((v) => v.videoId === id)).map((v) => ({ ...toVideo(v), placeCount: v.placeIds.length })));
+    }
     const category = query.get('category');
     return send(200, videos
       .filter((v) => v.embeddable && (!category || v.category === category) && v.placeIds.some((id) => inBox(byId(id))))

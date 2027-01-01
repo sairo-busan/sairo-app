@@ -3,10 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, Share, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, radius } from '@/theme';
+import { color, radius, text } from '@/theme';
+import { Text } from './Text';
 
 /** 고정된 뒤로 헤더와 그 아래 화면. overlay 면 화면 위에 겹쳐 그려, 모양이 바뀌어도 화면이 밀리지 않는다 */
-export function BackHeader({ children, overlay, right, onShare }: { children: ReactNode; right?: ReactNode; onShare?: () => void; overlay?: 'circle' | 'bar' }) {
+export function BackHeader({ children, title, overlay, right, onShare }: { children: ReactNode; title?: string; right?: ReactNode; onShare?: () => void; overlay?: 'circle' | 'bar' }) {
   const router = useRouter();
   const { top } = useSafeAreaInsets();
   const circle = overlay === 'circle';
@@ -14,6 +15,7 @@ export function BackHeader({ children, overlay, right, onShare }: { children: Re
     <View style={{ flex: 1, paddingTop: top, backgroundColor: color.page }}>
       <View pointerEvents="box-none" style={[styles.header, !circle && styles.bar, overlay && [styles.overlay, { top }]]}>
         <HeaderButton Icon={ChevronLeft} label="뒤로" circle={circle} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        {title && <Text accessibilityRole="header" style={[text.title3, { flex: 1 }]}>{title}</Text>}
         {right}
         {onShare && <HeaderButton Icon={Share} label="공유" circle={circle} onPress={onShare} />}
       </View>
